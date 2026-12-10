@@ -674,6 +674,20 @@ exports[`full trace of older app builds with a hand-made key heartbeat 1`] = `
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -704,6 +718,20 @@ exports[`full trace of older app builds with a hand-made key heartbeat 1`] = `
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -1149,6 +1177,20 @@ exports[`full trace of older app builds with a hand-made key heartbeat of an old
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -1179,6 +1221,20 @@ exports[`full trace of older app builds with a hand-made key heartbeat of an old
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -1676,171 +1732,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -1928,171 +1830,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -2180,171 +1928,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -2432,171 +2026,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -2684,171 +2124,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -2936,171 +2222,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -3188,171 +2320,17 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
           {
             "$or": [
               {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
+                "expiresAt": {
                   "$exists": false,
                 },
               },
               {
-                "dispatchAttempts": {
-                  "$lt": 3,
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
                 },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
-              },
-            ],
-          },
-        ],
-        "device": "665f1c2ab3d4e5f6a7b8c9d0",
-        "errorCode": {
-          "$ne": "FCM_SEND_SKIPPED",
-        },
-        "metadata.appVersionCode": {
-          "$gte": 20,
-        },
-        "requestedAt": {
-          "$gte": "2026-11-17T10:00:00.000Z",
-        },
-        "status": {
-          "$in": [
-            "pending",
-            "dispatched",
-            "unknown",
-          ],
-        },
-        "type": "SENT",
-      },
-      {
-        "$inc": {
-          "dispatchAttempts": 1,
-        },
-        "$set": {
-          "dispatchedAt": "2026-11-20T10:00:00.000Z",
-          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
-          "metadata.handedTo": "install-1",
-          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
-          "metadata.transport": "pull",
-          "status": "dispatched",
-        },
-        "$unset": {
-          "errorMessage": "",
-        },
-      },
-      {
-        "projection": "+metadata",
-        "returnDocument": "before",
-        "sort": {
-          "requestedAt": 1,
-        },
-      },
-    ],
-    [
-      "sms",
-      "findOneAndUpdate",
-      {
-        "$and": [
-          {
-            "$or": [
-              {
-                "metadata.claimableAt": {
-                  "$lte": "2026-11-20T10:00:00.000Z",
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "dispatchAttempts": {
-                  "$exists": false,
-                },
-              },
-              {
-                "dispatchAttempts": {
-                  "$lt": 3,
-                },
-              },
-            ],
-          },
-          {
-            "$or": [
-              {
-                "metadata.handedTo": {
-                  "$exists": false,
-                },
-              },
-              {
-                "metadata.handedTo": "install-1",
               },
             ],
           },
@@ -3440,6 +2418,20 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
         ],
         "device": "665f1c2ab3d4e5f6a7b8c9d0",
         "errorCode": {
@@ -3524,6 +2516,20 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
         ],
         "device": "665f1c2ab3d4e5f6a7b8c9d0",
         "errorCode": {
@@ -3608,6 +2614,20 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
             ],
           },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
         ],
         "device": "665f1c2ab3d4e5f6a7b8c9d0",
         "errorCode": {
@@ -3689,6 +2709,1392 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
               {
                 "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+        ],
+        "device": "665f1c2ab3d4e5f6a7b8c9d0",
+        "errorCode": {
+          "$ne": "FCM_SEND_SKIPPED",
+        },
+        "metadata.appVersionCode": {
+          "$gte": 20,
+        },
+        "requestedAt": {
+          "$gte": "2026-11-17T10:00:00.000Z",
+        },
+        "status": {
+          "$in": [
+            "pending",
+            "dispatched",
+            "unknown",
+          ],
+        },
+        "type": "SENT",
+      },
+      {
+        "$inc": {
+          "dispatchAttempts": 1,
+        },
+        "$set": {
+          "dispatchedAt": "2026-11-20T10:00:00.000Z",
+          "metadata.claimableAt": "2026-11-20T10:30:00.000Z",
+          "metadata.handedTo": "install-1",
+          "metadata.recoveredAt": "2026-11-20T10:00:00.000Z",
+          "metadata.transport": "pull",
+          "status": "dispatched",
+        },
+        "$unset": {
+          "errorMessage": "",
+        },
+      },
+      {
+        "projection": "+metadata",
+        "returnDocument": "before",
+        "sort": {
+          "requestedAt": 1,
+        },
+      },
+    ],
+    [
+      "sms",
+      "findOneAndUpdate",
+      {
+        "$and": [
+          {
+            "$or": [
+              {
+                "metadata.claimableAt": {
+                  "$lte": "2026-11-20T10:00:00.000Z",
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "dispatchAttempts": {
+                  "$exists": false,
+                },
+              },
+              {
+                "dispatchAttempts": {
+                  "$lt": 3,
+                },
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "metadata.handedTo": {
+                  "$exists": false,
+                },
+              },
+              {
+                "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -3804,6 +4210,20 @@ exports[`full trace of older app builds with a hand-made key messages claim 1`] 
               },
               {
                 "metadata.handedTo": "install-1",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -4280,6 +4700,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -4310,6 +4744,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -4401,6 +4849,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -4431,6 +4893,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -4522,6 +4998,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -4552,6 +5042,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -4643,6 +5147,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -4673,6 +5191,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -4764,6 +5296,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -4794,6 +5340,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -4885,6 +5445,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -4915,6 +5489,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5006,6 +5594,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5036,6 +5638,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5127,6 +5743,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5157,6 +5787,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5248,6 +5892,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5278,6 +5936,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5369,6 +6041,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5399,6 +6085,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5490,6 +6190,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5520,6 +6234,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5611,6 +6339,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5641,6 +6383,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5732,6 +6488,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5762,6 +6532,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5853,6 +6637,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -5883,6 +6681,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -5974,6 +6786,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6004,6 +6830,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6095,6 +6935,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6125,6 +6979,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6216,6 +7084,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6246,6 +7128,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6337,6 +7233,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6367,6 +7277,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6458,6 +7382,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6488,6 +7426,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6579,6 +7531,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6609,6 +7575,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6700,6 +7680,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6730,6 +7724,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6821,6 +7829,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6851,6 +7873,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -6942,6 +7978,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -6972,6 +8022,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -7063,6 +8127,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -7093,6 +8171,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },
@@ -7184,6 +8276,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
                       },
                     ],
                   },
+                  {
+                    "$or": [
+                      {
+                        "expiresAt": {
+                          "$exists": false,
+                        },
+                      },
+                      {
+                        "expiresAt": {
+                          "$gt": "2026-11-20T10:00:00.000Z",
+                        },
+                      },
+                    ],
+                  },
                 ],
                 "metadata.claimableAt": {
                   "$exists": false,
@@ -7214,6 +8320,20 @@ exports[`full trace of older app builds with a hand-made key messages pending 1`
               },
               {
                 "metadata.handedTo": "fcm",
+              },
+            ],
+          },
+          {
+            "$or": [
+              {
+                "expiresAt": {
+                  "$exists": false,
+                },
+              },
+              {
+                "expiresAt": {
+                  "$gt": "2026-11-20T10:00:00.000Z",
+                },
               },
             ],
           },

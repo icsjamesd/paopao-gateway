@@ -3830,10 +3830,12 @@ describe('GatewayService', () => {
       expect(mockDeviceModel.findById).toHaveBeenCalledWith(mockDeviceId)
       expect(mockSmsModel.countDocuments).toHaveBeenCalledWith({
         device: mockDevice._id,
+        hideFromHistory: { $ne: true },
       })
       expect(mockSmsModel.find).toHaveBeenCalledWith(
         {
           device: mockDevice._id,
+          hideFromHistory: { $ne: true },
         },
         null,
         {
@@ -3852,11 +3854,13 @@ describe('GatewayService', () => {
 
       expect(mockSmsModel.countDocuments).toHaveBeenCalledWith({
         device: mockDevice._id,
+        hideFromHistory: { $ne: true },
         type: SMSType.SENT,
       })
       expect(mockSmsModel.find).toHaveBeenCalledWith(
         {
           device: mockDevice._id,
+          hideFromHistory: { $ne: true },
           type: SMSType.SENT,
         },
         null,
@@ -3869,11 +3873,13 @@ describe('GatewayService', () => {
 
       expect(mockSmsModel.countDocuments).toHaveBeenCalledWith({
         device: mockDevice._id,
+        hideFromHistory: { $ne: true },
         type: SMSType.RECEIVED,
       })
       expect(mockSmsModel.find).toHaveBeenCalledWith(
         {
           device: mockDevice._id,
+          hideFromHistory: { $ne: true },
           type: SMSType.RECEIVED,
         },
         null,
@@ -3894,6 +3900,7 @@ describe('GatewayService', () => {
 
       const expectedQuery = {
         device: mockDevice._id,
+        hideFromHistory: { $ne: true },
         $or: [
           { message: /alice/i },
           { recipient: /alice/i },
@@ -3915,6 +3922,7 @@ describe('GatewayService', () => {
       expect(mockSmsModel.find).toHaveBeenCalledWith(
         expect.objectContaining({
           device: mockDevice._id,
+          hideFromHistory: { $ne: true },
           type: SMSType.SENT,
           $or: expect.any(Array),
         }),
@@ -3927,7 +3935,7 @@ describe('GatewayService', () => {
       await service.getMessages(mockDeviceId, '', 1, 10, '   ')
 
       expect(mockSmsModel.find).toHaveBeenCalledWith(
-        { device: mockDevice._id },
+        { device: mockDevice._id, hideFromHistory: { $ne: true } },
         null,
         expect.any(Object),
       )
