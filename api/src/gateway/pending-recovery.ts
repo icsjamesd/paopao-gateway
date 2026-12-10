@@ -45,6 +45,7 @@ export function pendingRecoveryFilter(
           { dispatchDueAt: { $lte: redispatchBefore } },
         ],
       },
+      { $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }] },
     ],
   }
   return {
@@ -56,7 +57,6 @@ export function pendingRecoveryFilter(
     // A withheld push is never handed out another way
     errorCode: { $ne: FCM_SEND_SKIPPED_ERROR_CODE },
     $and: [
-      { $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }] },
       {
         $or: [
           // The row says when it may be taken
@@ -78,6 +78,7 @@ export function pendingRecoveryFilter(
           { 'metadata.handedTo': installId ?? HANDED_BY_PUSH },
         ],
       },
+      { $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }] },
     ],
   }
 }

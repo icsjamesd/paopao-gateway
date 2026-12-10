@@ -52,6 +52,14 @@ describe('pending recovery filter', () => {
     expect(byClaimTime).toEqual({ 'metadata.claimableAt': { $lte: now } })
   })
 
+  it('excludes expired gateway messages and preserves the deadline at the phone', () => {
+    expect(filter.$and).toContainEqual({
+      $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }],
+    })
+    expect(toRecoveryPayload({ _id: new Types.ObjectId(), expiresAt: now }))
+      .toHaveProperty('expiresAtMillis', now.getTime())
+  })
+
   it('caps the number of dispatch attempts', () => {
     expect(attempts.$or[1].dispatchAttempts.$lt).toBe(MAX_DISPATCH_ATTEMPTS)
   })
