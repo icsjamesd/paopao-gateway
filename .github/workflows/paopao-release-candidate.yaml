@@ -34,7 +34,7 @@ jobs:
           corepack enable
           corepack prepare pnpm@9.14.2 --activate
           pnpm install --frozen-lockfile
-          pnpm test --runInBand
+          pnpm run test --runInBand
 
       - name: Build both release images from the same commit
         run: |
