@@ -1,0 +1,34 @@
+name: Publish Android 1.1 pilot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the signed pilot build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run download 48595437408 --name paopao-gateway-signed-apk --dir release
+          cd release
+          sha256sum -c SHA256SUMS
+          grep -iF '378ba18d6e0a41c0a7f34b87568086092d96a070e3d3bda3065ccbc4758efcf9' signer.txt
+          grep -Fx 'https://github.com/icsjamesd/paopao-gateway/tree/fef3728987c713b974c65348fce20d1c1c800213' source.txt
+      - name: Publish the verified pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release create gateway-android-v1.1.0-pilot release/paopao-gateway.apk release/SHA256SUMS release/signer.txt release/source.txt \
+            --target fef3728987c713b974c65348fce20d1c1c800213 --prerelease \
+            --title 'PaoPao Gateway Android 1.1.0 pilot' \
+            --notes 'Pilot build. PaoPao Connect integration and live campaign delivery require deployment and real-device verification.'
