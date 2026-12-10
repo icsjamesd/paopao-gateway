@@ -17,7 +17,6 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,28 +100,19 @@ jobs:
               throw Error("Gateway dashboard or API dependencies did not become ready");
             })().catch(error => { console.error(error); process.exitCode = 1; });'
 
-      - name: Publish image digests and record the release candidate
-        env:
-          REGISTRY_TOKEN: ${{ github.token }}
+      - name: Record the verified Gateway source revision
         run: |
-          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push "$API_IMAGE"
-          docker push "$WEB_IMAGE"
-
-          api_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$API_IMAGE")
-          web_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$WEB_IMAGE")
-          [[ "$api_ref" == "${API_IMAGE%:*}"@sha256:* && "$web_ref" == "${WEB_IMAGE%:*}"@sha256:* ]]
-
+          api_id=$(docker image inspect --format '{{.Id}}' "$API_IMAGE")
+          web_id=$(docker image inspect --format '{{.Id}}' "$WEB_IMAGE")
+          source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
           jq -n \
-            --arg revision "$GITHUB_SHA" \
-            --arg source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" \
-            --arg api "$api_ref" --arg web "$web_ref" \
-            '{revision:$revision,source:$source,images:{api:$api,web:$web}}' > gateway-candidate.json
-
+            --arg revision "$GITHUB_SHA" --arg source "$source" \
+            --arg api "$api_id" --arg web "$web_id" \
+            '{revision:$revision,source:$source,localImageIds:{api:$api,web:$web}}' > gateway-candidate.json
           {
-            echo '### PaoPao Gateway image references'
-            printf '\n- API `%s`\n- Web `%s`\n' "$api_ref" "$web_ref"
-            echo 'Set GHCR package visibility to Public after the first upload if Dokploy pulls anonymously.'
+            echo '### Verified PaoPao Gateway source'
+            printf '\nUse commit \x60%s\x60 in Dokploy.\n' "$GITHUB_SHA"
+            printf '\nCorresponding source: %s\n' "$source"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
