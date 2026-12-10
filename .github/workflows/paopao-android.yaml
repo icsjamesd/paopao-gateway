@@ -1,0 +1,75 @@
+name: PaoPao Gateway Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: Prepare a release APK using the protected signing key
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        run: sdkmanager 'platforms;android-37'
+      - name: Compile and test with a dummy Firebase client
+        if: ${{ !inputs.signed }}
+        run: |
+          set -euo pipefail
+          jq '.client[0].client_info.android_client_info.package_name = "ph.paopao.gateway"' \
+            android/app/src/dev/google-services.sample.json > android/app/src/prod/google-services.json
+          cd android
+          bash gradlew testProdDirectDebugUnitTest assembleProdDirectDebug
+      - name: Build and verify the signed APK
+        if: inputs.signed
+        env:
+          FIREBASE_ANDROID_CONFIG: ${{ secrets.GATEWAY_FIREBASE_ANDROID_CONFIG }}
+          KEYSTORE_B64: ${{ secrets.GATEWAY_ANDROID_KEYSTORE_B64 }}
+          PAOPAO_GATEWAY_KEYSTORE_PASSWORD: ${{ secrets.GATEWAY_ANDROID_KEYSTORE_PASSWORD }}
+          PAOPAO_GATEWAY_KEY_ALIAS: ${{ secrets.GATEWAY_ANDROID_KEY_ALIAS }}
+          PAOPAO_GATEWAY_KEY_PASSWORD: ${{ secrets.GATEWAY_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export PAOPAO_GATEWAY_KEYSTORE_PATH="$RUNNER_TEMP/paopao-gateway.keystore"
+          firebase_config=android/app/src/prod/google-services.json
+          trap 'rm -f "$PAOPAO_GATEWAY_KEYSTORE_PATH" "$firebase_config"' EXIT
+          for name in FIREBASE_ANDROID_CONFIG KEYSTORE_B64 PAOPAO_GATEWAY_KEYSTORE_PASSWORD PAOPAO_GATEWAY_KEY_ALIAS PAOPAO_GATEWAY_KEY_PASSWORD; do
+            test -n "${!name}" || { echo "Missing release input $name"; exit 1; }
+          done
+          printf '%s' "$FIREBASE_ANDROID_CONFIG" > "$firebase_config"
+          jq -e '.client | any(.client_info.android_client_info.package_name == "ph.paopao.gateway")' "$firebase_config" >/dev/null
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$PAOPAO_GATEWAY_KEYSTORE_PATH"
+          unset KEYSTORE_B64 FIREBASE_ANDROID_CONFIG
+          (cd android && bash gradlew testProdDirectDebugUnitTest lintProdDirectRelease assembleProdDirectRelease)
+          apk=$(find android/app/build/outputs/apk/prodDirect/release -name '*.apk' -type f -print -quit)
+          test -n "$apk"
+          sdk_tool=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -x "$sdk_tool"
+          mkdir -p release
+          cp "$apk" release/paopao-gateway.apk
+          "$sdk_tool" verify --print-certs release/paopao-gateway.apk > release/signer.txt
+          "$(dirname "$sdk_tool")/aapt" dump badging release/paopao-gateway.apk | sed -n '1p' | grep -F "package: name='ph.paopao.gateway'"
+          printf '%s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > release/source.txt
+          (cd release && sha256sum paopao-gateway.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: inputs.signed
+        with:
+          name: paopao-gateway-signed-apk
+          path: release/
+          if-no-files-found: error
