@@ -199,7 +199,8 @@ object PullClient {
                     // Only a queued message takes send time
                     if (SmsSendWorker.enqueue(
                             context, recipient, message, smsId, payload.smsBatchId,
-                            payload.simSubscriptionId, payload.simSlotIndex, receivedAt, usedDeviceId
+                            payload.simSubscriptionId, payload.simSlotIndex, receivedAt, usedDeviceId,
+                            payload.expiresAtMillis
                         )
                     ) enqueued++
                 } catch (e: Exception) {

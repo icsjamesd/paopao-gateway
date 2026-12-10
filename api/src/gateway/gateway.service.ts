@@ -30,6 +30,7 @@ import { SMSType } from './sms-type.enum'
 import { SMSBatch } from './schemas/sms-batch.schema'
 import { SMSPartReport } from './schemas/sms-part-report.schema'
 import { BatchResponse, Message } from 'firebase-admin/messaging'
+import { publishPaopaoStatus } from '../paopao-status'
 import { WebhookEvent } from '../webhook/webhook-event.enum'
 import { WebhookService } from '../webhook/webhook.service'
 import { BillingService } from '../billing/billing.service'
@@ -1143,6 +1144,8 @@ export class GatewayService {
     deviceId: string,
     smsData: SendSMSInputDTO,
     requestDetails?: BatchRequestDetails,
+    expiresAt?: Date,
+    verification = false,
   ): Promise<any> {
     const device = await this.deviceModel.findById(deviceId)
 
@@ -1253,6 +1256,8 @@ export class GatewayService {
         recipient,
         ...(contactNumber && { contactNumber }),
         requestedAt: new Date(),
+        ...(expiresAt && { expiresAt }),
+        ...(verification && { hideFromHistory: true }),
         status: 'pending',
         ...sim.stored,
         // The build the device was on when queued; the status report replaces it
@@ -1263,6 +1268,7 @@ export class GatewayService {
         smsBatchId: smsBatch._id,
         message,
         recipients: [recipient],
+        ...(expiresAt && { expiresAtMillis: expiresAt.getTime() }),
         ...sim.payload,
 
         // Legacy fields to be removed in the future
@@ -1274,14 +1280,17 @@ export class GatewayService {
       const fcmMessage: Message = {
         data: pushData(device, { smsData: stringifiedSMSData }),
         token: device.fcmToken,
-        android: smsAndroidConfig(smsData.scheduledAt),
+        android: {
+          ...smsAndroidConfig(smsData.scheduledAt),
+          ...(expiresAt && { ttl: Math.max(0, expiresAt.getTime() - Date.now()) }),
+        },
       }
       fcmMessages.push(fcmMessage)
       smsIds.push(sms._id)
     }
 
     // Check if we should use the queue
-    if (this.smsQueueService.isQueueEnabled()) {
+    if (!verification && this.smsQueueService.isQueueEnabled()) {
       let reservation = NO_RESERVATION
       try {
         // Update batch status to processing
@@ -2064,7 +2073,7 @@ export class GatewayService {
     const skip = (page - 1) * limit
 
     // Build query based on type filter
-    const query: any = { device: device._id }
+    const query: any = { device: device._id, hideFromHistory: { $ne: true } }
 
     if (type === 'sent') {
       query.type = SMSType.SENT
@@ -2504,6 +2513,8 @@ export class GatewayService {
         // The message was checked against this device, so its own batch is
         // used rather than the id in the body
         await this.batchStatus.refresh([sms.smsBatch])
+        void publishPaopaoStatus(this.smsModel.db, sms.smsBatch, deviceId, decision.status)
+          .catch(() => console.warn('PaoPao status callback failed; Connect can still poll'))
 
         try {
           Promise.resolve(

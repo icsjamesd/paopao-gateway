@@ -51,6 +51,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         const val KEY_SIM_SUBSCRIPTION_ID = "sim_subscription_id"
         const val KEY_SIM_SLOT_INDEX = "sim_slot_index"
         const val KEY_PUSH_RECEIVED_AT = "push_received_at"
+        const val KEY_EXPIRES_AT = "expires_at"
         const val KEY_LEGACY_QUEUE = "legacy_queue"
         // The device the message came in for; jobs of older builds have none
         const val KEY_DEVICE_ID = "device_id"
@@ -91,7 +92,8 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         fun enqueue(
             context: Context, phone: String, message: String,
             smsId: String?, smsBatchId: String?, simSubscriptionId: Int?,
-            simSlotIndex: Int?, pushReceivedAtMillis: Long, deviceId: String?
+            simSlotIndex: Int?, pushReceivedAtMillis: Long, deviceId: String?,
+            expiresAtMillis: Long? = null
         ): Boolean {
             if (smsId != null && alreadyHandled(context, smsId, phone)) {
                 Log.d(TAG, "SMS already sent, skipping - ID: $smsId")
@@ -100,7 +102,8 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
             }
 
             val input = sendInput(
-                phone, message, smsId, smsBatchId, simSubscriptionId, simSlotIndex, pushReceivedAtMillis, deviceId
+                phone, message, smsId, smsBatchId, simSubscriptionId, simSlotIndex,
+                pushReceivedAtMillis, deviceId, expiresAtMillis
             )
             return queueOrFail(
                 input, smsId, phone,
@@ -140,7 +143,8 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         // Null when over WorkManager's 10,240 byte limit. A new job is always on the paced path.
         fun sendInput(
             phone: String, message: String, smsId: String?, smsBatchId: String?,
-            simSubscriptionId: Int?, simSlotIndex: Int?, pushReceivedAtMillis: Long, deviceId: String? = null
+            simSubscriptionId: Int?, simSlotIndex: Int?, pushReceivedAtMillis: Long,
+            deviceId: String? = null, expiresAtMillis: Long? = null
         ): Data? = try {
             Data.Builder()
                 .putString(KEY_PHONE, phone)
@@ -150,6 +154,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
                 .putInt(KEY_SIM_SUBSCRIPTION_ID, simSubscriptionId ?: -1)
                 .putInt(KEY_SIM_SLOT_INDEX, simSlotIndex ?: -1)
                 .putLong(KEY_PUSH_RECEIVED_AT, pushReceivedAtMillis)
+                .apply { expiresAtMillis?.let { putLong(KEY_EXPIRES_AT, it) } }
                 .putBoolean(KEY_LEGACY_QUEUE, false)
                 .putString(KEY_DEVICE_ID, deviceId)
                 .build()
@@ -247,6 +252,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         // Jobs queued before the slot release have no key and read as no slot
         val simSlotIndex = inputData.getInt(KEY_SIM_SLOT_INDEX, -1)
         val pushReceivedAt = inputData.getLong(KEY_PUSH_RECEIVED_AT, 0)
+        val expiresAtMillis = inputData.keyValueMap[KEY_EXPIRES_AT] as? Long
 
         val context = applicationContext
         if (!isRegistered(context)) {
@@ -342,7 +348,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
 
         // Stamped here, so the gap to sentAt is radio time and the gap from
         // pushReceivedAt is time this message waited in the worker queue
-        val timing = SendTiming(pushReceivedAt, System.currentTimeMillis())
+        val timing = SendTiming(pushReceivedAt, System.currentTimeMillis(), expiresAtMillis)
 
         DeviceLog.log(context, "send_attempted", "to $phone" + (resolvedSim?.let { ", sim $it" } ?: ""), smsId)
         val sent = if (resolvedSim != null) {

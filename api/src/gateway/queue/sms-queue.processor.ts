@@ -183,7 +183,14 @@ export class SmsQueueProcessor {
         }
       }
 
-      const skipped = shouldSkipFcmSend(device?.user, deviceId)
+      const nowMillis = Date.now()
+      for (const message of fcmMessages) {
+        const deadline = Number(JSON.parse(message.data.smsData).expiresAtMillis)
+        if (Number.isFinite(deadline)) {
+          message.android = { ...message.android, ttl: Math.max(0, deadline - nowMillis) }
+        }
+      }
+      const skipped = !device || device.enabled === false || shouldSkipFcmSend(device.user, deviceId)
       const response = skipped
         ? skippedBatchResponse(fcmMessages.length)
         : await withSendTimeout(firebaseAdmin.messaging().sendEach(fcmMessages))

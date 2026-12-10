@@ -25,5 +25,6 @@ import { DeviceLink, DeviceLinkSchema } from './schemas/device-link.schema'
   ],
   controllers: [DeviceLinksController],
   providers: [DeviceLinksService, LoginSessionGuard],
+  exports: [DeviceLinksService],
 })
 export class DeviceLinksModule {}

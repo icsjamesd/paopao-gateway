@@ -20,11 +20,20 @@ import { NotificationsModule } from './notifications/notifications.module'
 import { EventEmitterModule } from '@nestjs/event-emitter'
 import { HealthModule } from './health/health.module'
 import { DeviceLinksModule } from './device-links/device-links.module'
+import { PaopaoController } from './paopao.controller'
+import { Device, DeviceSchema } from './gateway/schemas/device.schema'
+import { User, UserSchema } from './users/schemas/user.schema'
+import { DeviceLink, DeviceLinkSchema } from './device-links/schemas/device-link.schema'
 import { AppConnectionsModule } from './app-connections/app-connections.module'
 
 @Module({
   imports: [
     MongooseModule.forRoot(process.env.MONGO_URI),
+    MongooseModule.forFeature([
+      { name: Device.name, schema: DeviceSchema },
+      { name: User.name, schema: UserSchema },
+      { name: DeviceLink.name, schema: DeviceLinkSchema },
+    ]),
     ConfigModule.forRoot({
       isGlobal: true,
     }),
@@ -52,7 +61,7 @@ import { AppConnectionsModule } from './app-connections/app-connections.module'
     DeviceLinksModule,
     AppConnectionsModule,
   ],
-  controllers: [],
+  controllers: [PaopaoController],
   providers: [
     {
       provide: APP_GUARD,

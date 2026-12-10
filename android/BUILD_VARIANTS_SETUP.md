@@ -1,143 +1,19 @@
-# Android Build Variants Setup (Dev vs Prod)
+# Build and release PaoPao Gateway for Android
 
-This document explains how to use the dev and prod build variants for the SMS Gateway Android app.
+The production APK uses the package `ph.paopao.gateway`. The development build uses `ph.paopao.gateway.dev`. Build with the Android SDK Platform 37 and the JDK required by the repository's Gradle wrapper and Android Gradle Plugin.
 
-## Overview
+1. In the Firebase project that the gateway API uses for Cloud Messaging, register the Android app with its package name. Put its configuration in `app/src/prod/google-services.json` or `app/src/dev/google-services.json` for the appropriate build. Keep these files out of source control.
+2. For the production release, set `PAOPAO_GATEWAY_KEYSTORE_PATH`, `PAOPAO_GATEWAY_KEYSTORE_PASSWORD`, `PAOPAO_GATEWAY_KEY_ALIAS`, and `PAOPAO_GATEWAY_KEY_PASSWORD` through the release environment. You can use an ignored local `keystore.properties` for a manual build. Keep the production signing key and its backup under the release team's control so future APKs can update existing installs.
+3. From `android/`, run:
 
-The app now supports two build variants:
-- **Dev**: For development and testing
-- **Prod**: For production releases
+   ```sh
+   ./gradlew testProdDirectDebugUnitTest lintProdDirectRelease assembleProdDirectRelease
+   ```
 
-## Key Differences
+   On Windows, use `gradlew.bat`. The production API defaults to `https://gateway.paopao.ph/api/v1/`. For an isolated environment, set `-PpaopaoGatewayApiBaseUrl=https://<host>/api/v1/` and use a Firebase configuration for that environment.
 
-| Feature | Dev | Prod |
-|---------|-----|------|
-| Package Name | `com.vernu.sms.dev` | `com.vernu.sms` |
-| App Name | "SMS Gateway (Dev)" | "SMS Gateway" |
-| API Base URL | `https://api-dev.textbee.dev/api/v1/` | `https://api.textbee.dev/api/v1/` |
-| Firebase Config | `app/src/dev/google-services.json` | `app/src/prod/google-services.json` |
-| Version Suffix | `-dev` appended | No suffix |
+4. Find the APK under `app/build/outputs/apk/prodDirect/release/`. Verify it with Android SDK `apksigner verify --print-certs <apk>`, confirm the expected package and version, and record its SHA-256. Publish it with the matching AGPL-3.0 source revision and release notes. Install release updates with the same signing certificate and a higher version code.
 
-## Setup Instructions
+On a pilot phone with Google Play services, an active SMS-capable SIM, and Internet access, install the signed APK and select **Pair phone**. An owner enters the displayed code in **PaoPao Gateway** in PaoPao Connect. Grant send SMS and SIM detection permissions. If the phone has two SIMs, select the business SIM in Settings and confirm the sender number with a test message. The carrier may charge for each SMS segment.
 
-### 1. Firebase Configuration
-
-#### For Production:
-- The current `google-services.json` has been moved to `app/src/prod/google-services.json`
-- No changes needed if you're already using the production Firebase project
-
-#### For Development:
-- Create a new Firebase project for development
-- Download the `google-services.json` for your dev project
-- **Important**: Make sure the package name in Firebase is set to `com.vernu.sms.dev`
-- Replace the template file at `app/src/dev/google-services.json` with your actual dev configuration
-
-### 2. API Configuration
-
-The API base URLs are now configured via build variants:
-- **Dev**: `https://api-dev.textbee.dev/api/v1/`
-- **Prod**: `https://api.textbee.dev/api/v1/`
-
-To change the dev API URL, edit the `buildConfigField` in `app/build.gradle`:
-```gradle
-dev {
-    buildConfigField "String", "API_BASE_URL", '"https://api-dev.textbee.dev/api/v1/"'
-}
-```
-
-## Channels
-
-A second flavor dimension, `channel`, sets what the build includes. Variant names combine both, for example `prodDirectRelease` or `devStoreDebug`.
-
-| Channel | What it includes |
-|---------|------------------|
-| `direct` (default) | Update check, website links, sticky notification service, QR scanner |
-| `store` | None of these. Settings has an email support link. Limit errors show fixed texts. |
-
-Code that differs per channel lives in `app/src/direct/` and `app/src/store/`. Each file has the same API in both folders, so `app/src/main/` compiles with either. Tests for direct-only code live in `app/src/testDirect/`.
-
-## Building the App
-
-### Using Android Studio:
-1. Open the "Build Variants" panel (View → Tool Windows → Build Variants)
-2. Select the desired variant. Each name is environment, then channel, then build type:
-   - `devDirectDebug` or `devStoreDebug`: development build for debugging
-   - `devDirectRelease` or `devStoreRelease`: development release build
-   - `prodDirectDebug` or `prodStoreDebug`: production build for debugging
-   - `prodDirectRelease` or `prodStoreRelease`: production release build
-
-### Using Command Line:
-```bash
-# Build dev debug
-./gradlew assembleDevDirectDebug assembleDevStoreDebug
-
-# Build dev release
-./gradlew assembleDevDirectRelease assembleDevStoreRelease
-
-# Build prod debug
-./gradlew assembleProdDirectDebug assembleProdStoreDebug
-
-# Build prod release (APKs, and an app bundle of the store channel)
-./gradlew assembleProdDirectRelease assembleProdStoreRelease bundleProdStoreRelease
-```
-
-### Release signing:
-Release builds are signed with the key named by these values:
-
-| Variable | Value |
-|----------|-------|
-| `TEXTBEE_KEYSTORE_PATH` | Path to the keystore file (relative paths start at `android/`, a leading `~` means your home folder) |
-| `TEXTBEE_KEYSTORE_PASSWORD` | Keystore password |
-| `TEXTBEE_KEY_ALIAS` | Key alias |
-| `TEXTBEE_KEY_PASSWORD` | Key password |
-
-Set them as environment variables, or put them in `android/keystore.properties` (same keys, one `KEY=value` per line). That file is gitignored. Environment variables win over the file.
-
-When a value is missing, release packaging stops with an error that names the missing values. Debug builds, unit tests and lint do not need them.
-
-Sign both channels (`direct` and `store`) with the existing release key. A build signed with another key cannot update an installed app. Its certificate SHA-256 digest starts with `280d3c30` and ends with `af733`.
-
-Before you publish a release build, check the certificate:
-
-```bash
-apksigner verify --print-certs app/build/outputs/apk/prodDirect/release/app-prod-direct-release.apk
-apksigner verify --print-certs app/build/outputs/apk/prodStore/release/app-prod-store-release.apk
-```
-
-Each command must print `Signer #1 certificate SHA-256 digest: 280d3c30...af733`. Stop if it prints anything else.
-
-## Installation
-
-Both variants can be installed simultaneously on the same device since they have different package names:
-- Dev app will show as "SMS Gateway (Dev)"
-- Prod app will show as "SMS Gateway"
-
-## Environment Detection
-
-You can detect which environment the app is running in using:
-```java
-if (BuildConfig.ENVIRONMENT.equals("development")) {
-    // Development-specific code
-} else {
-    // Production code
-}
-```
-
-## Important Notes
-
-1. **Different Package Names**: Dev and prod apps are completely separate and can coexist
-2. **Separate Data**: Each variant maintains its own app data and preferences
-3. **Firebase Projects**: Use separate Firebase projects for dev and prod
-4. **API Endpoints**: Ensure your backend has corresponding dev/prod endpoints
-5. **Testing**: Always test the prod build before releasing
-
-## Troubleshooting
-
-### Build Errors:
-- Ensure both `google-services.json` files are properly configured
-- Check that package names match between Firebase console and app configuration
-- Verify API URLs are accessible
-
-### Firebase Issues:
-- Confirm the package name in Firebase matches the variant (`com.vernu.sms.dev` for dev)
-- Ensure SHA-1 fingerprints are added to Firebase if using authentication 
+Verify an OTP and an opted-in campaign, check the status in Connect, and test an expired OTP with Internet temporarily disabled on the phone. Disable or disconnect the old phone locally before switching devices to clear work already queued there. Keep the previous APK and its matching API image available during rollout.

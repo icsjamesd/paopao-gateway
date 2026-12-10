@@ -12,7 +12,7 @@ object ChannelLinks {
     val community: String? = null
     val communityTitle: String? = null
     val smsPermissionGuide: String? = null
-    const val SUPPORT = "mailto:support@textbee.dev"
+    const val SUPPORT = "mailto:paopaoconnect@gmail.com"
 
     // Fixed texts for limit errors. Null shows the server message.
     val sendLimitText: String? = "Message limit reached."

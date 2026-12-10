@@ -58,7 +58,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
             AppConstants.SHARED_PREFS_API_KEY_KEY -> {
                 // What the old key showed belongs to it, so it goes before the new replies arrive
                 _state.update { it.copy(userProfile = null, subscription = null) }
-                fetchSubscription()
+
                 fetchUserProfile()
             }
             AppConstants.SHARED_PREFS_RECEIVE_SMS_ENABLED_KEY -> _state.update {
@@ -71,7 +71,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         loadLocalState()
-        fetchSubscription()
+
         fetchUserProfile()
         SharedPreferenceHelper.preferences(context).registerOnSharedPreferenceChangeListener(bannerListener)
     }
@@ -97,7 +97,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refresh() {
         loadLocalState()
-        fetchSubscription()
+
         fetchUserProfile()
     }
 
@@ -176,30 +176,6 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         )
         AccountLabel.toSave(fromServer, saved)?.let {
             SharedPreferenceHelper.setSharedPreferenceString(context, AppConstants.SHARED_PREFS_ACCOUNT_EMAIL_KEY, it)
-        }
-    }
-
-    private fun fetchSubscription() {
-        val apiKey = currentApiKey()
-        if (apiKey.isEmpty()) {
-            _state.update { it.copy(isSubscriptionLoading = false, subscriptionUnavailable = true) }
-            return
-        }
-        viewModelScope.launch {
-            _state.update { it.copy(isSubscriptionLoading = true, subscriptionUnavailable = false) }
-            try {
-                val response = ApiManagerKt.getApiService().getCurrentSubscription(apiKey)
-                ApiKeyStatus.record(context, response.code(), apiKey)
-                if (isStale(apiKey)) return@launch
-                if (response.isSuccessful) {
-                    _state.update { it.copy(isSubscriptionLoading = false, subscription = response.body()) }
-                } else {
-                    _state.update { it.copy(isSubscriptionLoading = false, subscriptionUnavailable = true) }
-                }
-            } catch (e: Exception) {
-                if (!isStale(apiKey)) _state.update { it.copy(isSubscriptionLoading = false, subscriptionUnavailable = true) }
-                TextbeeUtils.logException(e, "Subscription fetch failed")
-            }
         }
     }
 

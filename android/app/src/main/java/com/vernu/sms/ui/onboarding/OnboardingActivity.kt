@@ -65,7 +65,6 @@ class OnboardingActivity : ComponentActivity() {
                 SharedPreferenceHelper.getSharedPreferenceString(this, AppConstants.SHARED_PREFS_DEVICE_ID_KEY, "") ?: ""
             )
         }
-        val scanQr = QrScanner.register(this) { scanned -> viewModel.onQrScanned(scanned) }
 
         setContent {
             TextbeeTheme {
@@ -76,7 +75,6 @@ class OnboardingActivity : ComponentActivity() {
                     signInViewModel = signInViewModel,
                     addApiKey = addApiKey,
                     onExit = { exitToApp() },
-                    onScanQr = scanQr,
                     onComplete = {
                         val intent = Intent(this, NewMainActivity::class.java)
                         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -101,7 +99,6 @@ private fun OnboardingNavGraph(
     signInViewModel: SignInViewModel,
     addApiKey: Boolean,
     onExit: () -> Unit,
-    onScanQr: (() -> Unit)?,
     onComplete: () -> Unit
 ) {
     val context = LocalContext.current
@@ -119,7 +116,6 @@ private fun OnboardingNavGraph(
     val startDestination = rememberSaveable {
         when {
             signInViewModel.hasActiveSession -> "sign_in"
-            addApiKey -> "credentials"
             else -> "welcome"
         }
     }
@@ -127,39 +123,17 @@ private fun OnboardingNavGraph(
     // Back to the connect step, unless the sign-in screen was already left
     val leaveSignIn = {
         if (navController.currentDestination?.route == "sign_in" && !navController.popBackStack()) {
-            navController.navigate("credentials") { popUpTo("sign_in") { inclusive = true } }
+            navController.navigate("welcome") { popUpTo("sign_in") { inclusive = true } }
         }
     }
 
     // Adding a key starts at the connect step; finishing or backing out returns to the home screen
     NavHost(navController = navController, startDestination = startDestination) {
         composable("welcome") {
-            WelcomeScreen(
-                onGetStarted = {
-                    viewModel.setReturningUser(false)
-                    navController.navigate("credentials")
-                },
-                onHaveDeviceId = {
-                    viewModel.setReturningUser(true)
-                    navController.navigate("credentials")
-                }
-            )
-        }
-        composable("credentials") {
-            CredentialsScreen(
-                viewModel = viewModel,
-                onScanQr = onScanQr,
-                // Adding a key saves from this step, with the stored device ID
-                onNext = { if (addApiKey) viewModel.registerOrUpdateDevice(context) else navController.navigate("device_setup") },
-                onBack = { if (!navController.popBackStack()) onExit() },
-                onSaved = onExit,
-                onSignIn = {
-                    signInViewModel.start()
-                    navController.navigate("sign_in") { launchSingleTop = true }
-                },
-                keyFallback = signInState.keyFallback,
-                onKeyFallbackShown = { signInViewModel.clearKeyFallback() }
-            )
+            WelcomeScreen(onGetStarted = {
+                signInViewModel.start()
+                navController.navigate("sign_in") { launchSingleTop = true }
+            })
         }
         composable("sign_in") {
             val continueAfterSignIn = { deviceId: String, deviceName: String ->
@@ -186,13 +160,6 @@ private fun OnboardingNavGraph(
                     }
                 },
                 onContinue = continueAfterSignIn
-            )
-        }
-        composable("device_setup") {
-            DeviceSetupScreen(
-                viewModel = viewModel,
-                onSuccess = { navController.navigate("permissions") },
-                onBack = { navController.popBackStack() }
             )
         }
         composable("permissions") {

@@ -47,7 +47,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.vernu.sms.ui.onboarding.OnboardingViewModel
 import com.vernu.sms.ui.components.AppOutlinedButton
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SetupCompleteScreen(
     viewModel: OnboardingViewModel,
@@ -56,22 +55,6 @@ fun SetupCompleteScreen(
     val state by viewModel.state.collectAsState()
     val clipboardManager: ClipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
-    var receiveSmsEnabled by remember {
-        mutableStateOf(
-            SharedPreferenceHelper.getSharedPreferenceBoolean(
-                context, AppConstants.SHARED_PREFS_RECEIVE_SMS_ENABLED_KEY, false
-            )
-        )
-    }
-
-    fun saveReceiveSms(enabled: Boolean) {
-        receiveSmsEnabled = enabled
-        SharedPreferenceHelper.setSharedPreferenceBoolean(
-            context, AppConstants.SHARED_PREFS_RECEIVE_SMS_ENABLED_KEY, enabled
-        )
-        HeartbeatManager.triggerHeartbeat(context)
-    }
-
     fun checkSendSms() =
         ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
 
@@ -83,14 +66,6 @@ fun SetupCompleteScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val receivePermission = rememberReceiveSmsPermission()
-
-    // The switch always saves. A missing permission only shows a warning.
-    fun setReceiveSms(enabled: Boolean) {
-        saveReceiveSms(enabled)
-        if (enabled && canSendSms) receivePermission.requestIfAskable()
     }
 
     val canSendSmsAtStart = remember { canSendSms }
@@ -208,53 +183,6 @@ fun SetupCompleteScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(
-                            text = "Receive SMS",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "See incoming SMS in your dashboard, API and webhooks.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = receiveSmsEnabled,
-                        onCheckedChange = { setReceiveSms(it) },
-                        modifier = Modifier
-                            .scale(0.75f)
-                            .semantics { contentDescription = "Receive SMS" }
-                    )
-                }
-                if (!receiveSmsEnabled) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    AppOutlinedButton(
-                        onClick = { setReceiveSms(true) },
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Turn on receive SMS", style = MaterialTheme.typography.labelLarge)
-                    }
-                } else if (!receivePermission.granted) {
-                    ReceiveSmsPermissionWarning(
-                        permission = receivePermission,
-                        canSendSms = canSendSms
-                    )
-                }
-            }
-        }
-
         if (!canSendSms) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
@@ -273,101 +201,9 @@ fun SetupCompleteScreen(
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text("Go to dashboard", style = MaterialTheme.typography.labelLarge)
+            Text("Open phone dashboard", style = MaterialTheme.typography.labelLarge)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Wraps on narrow screens and large font sizes
-        FlowRow(horizontalArrangement = Arrangement.Center) {
-            ChannelLinks.dashboard?.let { url ->
-                FooterLink("Web dashboard", url)
-                FooterDot()
-            }
-            ChannelLinks.docs?.let { url ->
-                FooterLink("Docs", url)
-                FooterDot()
-            }
-            FooterLink("Star on GitHub", "https://github.com/textbee/textbee?ref=android-star")
-        }
     }
-    }
-}
-
-@Composable
-private fun FooterLink(label: String, url: String) {
-    val context = LocalContext.current
-    TextButton(
-        onClick = { Links.open(context, url) },
-        contentPadding = PaddingValues(horizontal = 4.dp)
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-    }
-}
-
-@Composable
-private fun FooterDot() {
-    Box(
-        modifier = Modifier
-            .height(ButtonDefaults.MinHeight)
-            .clearAndSetSemantics {},
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "·",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun ReceiveSmsPermissionWarning(
-    permission: ReceiveSmsPermissionState,
-    canSendSms: Boolean
-) {
-    val context = LocalContext.current
-    Spacer(modifier = Modifier.height(12.dp))
-    Divider(color = MaterialTheme.colorScheme.outline)
-    Spacer(modifier = Modifier.height(12.dp))
-    Row {
-        Icon(
-            Icons.Default.Warning,
-            contentDescription = null,
-            tint = StatusColors.warning,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = if (canSendSms)
-                "Android has not allowed the SMS permission yet. Nothing forwards until it is allowed."
-            else
-                "Allow the SMS permission above to start receiving.",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f)
-        )
-    }
-    // Without the send permission, the card at the top of the screen has the steps
-    if (!canSendSms) return
-    Spacer(modifier = Modifier.height(12.dp))
-    AppOutlinedButton(
-        onClick = {
-            if (permission.blocked) SmsPermissionHelp.openAppSettings(context) else permission.request()
-        },
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = if (permission.blocked) "Open app settings" else "Allow SMS permission",
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-    if (permission.blocked && ChannelLinks.smsPermissionGuide != null) {
-        TextButton(
-            onClick = { SmsPermissionHelp.openGuide(context) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Show me with screenshots")
-        }
     }
 }

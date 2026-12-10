@@ -34,6 +34,21 @@ async function bootstrap() {
 
   applyApiConventions(app)
 
+  // This deployment provides only the PaoPao bridge and routes the managed APK uses.
+  app.use((req, res, next) => {
+    const p = req.path
+    const m = req.method
+    const allowed = /^\/api\/v1\/paopao(?:\/|$)/.test(p) ||
+      (m === 'GET' && /^\/api\/v1\/(?:health|auth\/who-am-i|gateway\/stats|billing\/current-subscription)\/?$/.test(p)) ||
+      (m === 'POST' && p === '/api/v1/gateway/devices') ||
+      (m === 'POST' && /^\/api\/v1\/auth\/device-links(?:\/poll)?\/?$/.test(p)) ||
+      (m === 'POST' && /^\/api\/v1\/gateway\/devices\/[a-f0-9]{24}\/(?:heartbeat|disconnect|messages\/claim)\/?$/.test(p)) ||
+      (m === 'GET' && /^\/api\/v1\/gateway\/devices\/[a-f0-9]{24}\/messages(?:\/pending)?\/?$/.test(p)) ||
+      (m === 'PATCH' && /^\/api\/v1\/gateway\/devices\/[a-f0-9]{24}(?:\/sms-status)?\/?$/.test(p))
+    if (!allowed) return res.sendStatus(404)
+    next()
+  })
+
   const config = buildSwaggerConfig({
     title: 'textbee API Docs',
     description: 'textbee - Android SMS Gateway API Docs',

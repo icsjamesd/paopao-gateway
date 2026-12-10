@@ -155,24 +155,13 @@ private fun MainScaffold(
                 DashboardScreen(onNavigateToHealth = { navController.navigate("health") { launchSingleTop = true } })
             }
             composable(MainDestination.MESSAGES.name) {
-                MessagesScreen(
-                    onNavigateToCompose = { navController.navigate("compose") }
-                )
+                MessagesScreen()
             }
             composable(MainDestination.SETTINGS.name) {
                 SettingsScreen(
-                    onNavigateToFilters = { navController.navigate("filters") },
                     onNavigateToHealth = { navController.navigate("health") },
                     onDisconnect = onDisconnect
                 )
-            }
-            composable("compose") {
-                ComposeScreen(
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-            composable("filters") {
-                SMSFilterScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable("health") {
                 DeviceHealthScreen(onNavigateBack = { navController.popBackStack() })

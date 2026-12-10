@@ -122,7 +122,7 @@ fun CredentialsScreen(
                         text = if (adding)
                             "Create a new API key in the dashboard, then ${if (onScanQr != null) "scan it or paste it" else "paste it"} here. This phone keeps its device ID and settings."
                         else
-                            "Enter your API key from your textbee.dev dashboard",
+                            "Enter your API key from your PaoPao Gateway dashboard",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -275,7 +275,7 @@ private fun QrTab(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "1. Go to your textbee.dev dashboard",
+                    text = "1. Go to your PaoPao Gateway dashboard",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
@@ -405,13 +405,13 @@ private fun ManualTab(
             contentPadding = PaddingValues(0.dp)
         ) {
             Text(
-                text = "Get your API key at app.textbee.dev/dashboard",
+                text = "Get your API key at PaoPao Gateway",
                 style = MaterialTheme.typography.bodySmall
             )
         }
     } else {
         Text(
-            text = "Get your API key at app.textbee.dev/dashboard",
+            text = "Get your API key at PaoPao Gateway",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 8.dp)

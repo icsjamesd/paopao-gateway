@@ -38,7 +38,6 @@ import com.vernu.sms.ui.components.AppOutlinedButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onNavigateToFilters: () -> Unit,
     onNavigateToHealth: () -> Unit,
     onDisconnect: () -> Unit,
     viewModel: SettingsViewModel = viewModel()
@@ -72,8 +71,6 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val receivePermission = rememberReceiveSmsPermission()
-    val receivePermissionMissing = state.isReceiveSmsEnabled && !receivePermission.granted
 
     // The main frame already applies the navigation bar
     Scaffold(
@@ -124,12 +121,6 @@ fun SettingsScreen(
 
             SettingsRow(
                 icon = Icons.Default.Key,
-                title = "API Key",
-                subtitle = if (state.apiKey.isEmpty()) "Not set" else ApiKeyMask.format(state.apiKey)
-            )
-
-            SettingsRow(
-                icon = Icons.Default.Key,
                 title = "Reconnect this device",
                 subtitle = if (state.isApiKeyRejected) "Disconnected. Tap to reconnect." else null,
                 subtitleColor = if (state.isApiKeyRejected) MaterialTheme.colorScheme.error
@@ -173,7 +164,7 @@ fun SettingsScreen(
             SettingsSwitchRow(
                 icon = Icons.Default.Power,
                 title = "Gateway Enabled",
-                subtitle = "Allow sending and receiving SMS",
+                subtitle = "Allow sending SMS from this phone",
                 checked = state.isGatewayEnabled,
                 onCheckedChange = { viewModel.setGatewayEnabled(it) }
             )
@@ -186,7 +177,7 @@ fun SettingsScreen(
                     onSelect = { viewModel.setPreferredSim(it) }
                 )
                 Text(
-                    text = "Used when a request names no SIM. simSlotIndex in a request overrides it.",
+                    text = "Use this SIM for messages from PaoPao Connect.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 8.dp)
@@ -194,29 +185,6 @@ fun SettingsScreen(
             }
 
             SettingsSectionHeader("SMS")
-
-            SettingsSwitchRow(
-                icon = Icons.Default.MoveToInbox,
-                title = "Receive SMS",
-                subtitle = if (receivePermissionMissing)
-                    "Android has not allowed the SMS permission yet. Tap to fix."
-                else
-                    "Forward incoming SMS to backend",
-                subtitleColor = if (receivePermissionMissing) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                checked = state.isReceiveSmsEnabled,
-                // The switch always saves. A missing permission only shows a warning.
-                onCheckedChange = {
-                    viewModel.setReceiveSms(it)
-                    if (it) receivePermission.requestIfAskable()
-                },
-                onClick = if (receivePermissionMissing) {
-                    {
-                        if (receivePermission.blocked) SmsPermissionHelp.openAppSettings(context)
-                        else receivePermission.request()
-                    }
-                } else null
-            )
 
             SettingsRow(
                 icon = Icons.Default.Timer,
@@ -226,17 +194,6 @@ fun SettingsScreen(
                     editedDelay = state.smsSendDelaySeconds.toString()
                     showDelayDialog = true
                 },
-                trailing = {
-                    Icon(Icons.Default.ChevronRight, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            )
-
-            SettingsRow(
-                icon = Icons.Default.FilterList,
-                title = "Configure Filters",
-                subtitle = "Allow/block list for incoming SMS",
-                onClick = onNavigateToFilters,
                 trailing = {
                     Icon(Icons.Default.ChevronRight, contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -279,7 +236,7 @@ fun SettingsScreen(
             SettingsRow(
                 icon = Icons.Default.AutoAwesome,
                 title = "About",
-                subtitle = "textbee.dev",
+                subtitle = "PaoPao Gateway",
                 onClick = { showAboutDialog = true },
                 trailing = {
                     Icon(Icons.Default.ChevronRight, contentDescription = null,
@@ -299,7 +256,7 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsSectionHeader("Community")
+            SettingsSectionHeader("Support")
 
             val supportByEmail = ChannelLinks.SUPPORT.startsWith("mailto:")
             SettingsRow(
@@ -316,51 +273,13 @@ fun SettingsScreen(
                 }
             )
 
-            val communityUrl = ChannelLinks.community
-            val communityTitle = ChannelLinks.communityTitle
-            if (communityUrl != null && communityTitle != null) {
-                SettingsRow(
-                    icon = Icons.Default.Forum,
-                    title = communityTitle,
-                    subtitle = "Get help from the community",
-                    onClick = {
-                        Links.open(context, communityUrl)
-                    },
-                    trailing = {
-                        Icon(Icons.Default.OpenInBrowser, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    }
-                )
-            }
-
-            SettingsRow(
-                icon = Icons.Default.Share,
-                title = "Share textbee",
-                subtitle = "Help spread the word",
-                onClick = {
-                    val shareText = "i've been using textbee.dev to send SMS via API from my own phone, " +
-                        "no Twilio or paid services needed. works great for automations, alerts, " +
-                        "notifications, or anything that needs programmatic SMS. open source and free to start\n\n" +
-                        "https://textbee.dev"
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            },
-                            "Share textbee"
-                        )
-                    )
-                }
-            )
-
             SettingsSectionHeader("Legal")
 
             SettingsRow(
                 icon = Icons.Default.Gavel,
                 title = "Terms of Service",
                 onClick = {
-                    Links.open(context, "https://textbee.dev/terms-of-service?view=app")
+                    Links.open(context, "https://paopao.ph/terms")
                 },
                 trailing = {
                     Icon(Icons.Default.OpenInBrowser, contentDescription = null,
@@ -372,7 +291,7 @@ fun SettingsScreen(
                 icon = Icons.Default.Policy,
                 title = "Privacy Policy",
                 onClick = {
-                    Links.open(context, "https://textbee.dev/privacy-policy?view=app")
+                    Links.open(context, "https://paopao.ph/privacy")
                 },
                 trailing = {
                     Icon(Icons.Default.OpenInBrowser, contentDescription = null,
@@ -445,13 +364,12 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             title = {
-                Text("textbee.dev", fontWeight = FontWeight.Bold)
+                Text("PaoPao Gateway", fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "An open-source SMS gateway that turns your Android into a personal SMS API. " +
-                        "Send and receive messages programmatically without relying on expensive third-party services.",
+                        "PaoPao Gateway sends SMS from your business SIM. Based on TextBee and licensed under AGPL-3.0.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -462,15 +380,15 @@ fun SettingsScreen(
                                     Links.open(context, url)
                                 }
                             ) {
-                                Text("textbee.dev")
+                                Text("Gateway")
                             }
                         }
                         AppOutlinedButton(
                             onClick = {
-                                Links.open(context, "https://github.com/textbee/textbee")
+                                Links.open(context, com.vernu.sms.BuildConfig.GATEWAY_WEB_URL + "/source")
                             }
                         ) {
-                            Text("GitHub")
+                            Text("Source code")
                         }
                     }
                 }
@@ -487,7 +405,7 @@ fun SettingsScreen(
             title = { Text("Disconnect this phone?") },
             text = {
                 Text(
-                    "It stops sending and receiving SMS. The device stays in your dashboard, turned off, " +
+                    "This phone stops sending SMS. The device stays in your dashboard, turned off, " +
                         "with its history. To use this phone with another account, disconnect first."
                 )
             },

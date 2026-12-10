@@ -12,7 +12,7 @@ object QrScanner {
         }
         return {
             launcher.launch(ScanOptions().apply {
-                setPrompt("Scan the QR code from textbee.dev/dashboard")
+                setPrompt("Scan the QR code from PaoPao Gateway")
                 setBeepEnabled(true)
                 setOrientationLocked(false)
             })

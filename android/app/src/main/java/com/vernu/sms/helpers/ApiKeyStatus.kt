@@ -153,7 +153,7 @@ object ApiKeyStatus {
             val builder = NotificationCompat.Builder(context, PermissionFailureNotifier.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle("This device is disconnected")
-                .setContentText("Open textbee to reconnect it.")
+                .setContentText("Open PaoPao Gateway to reconnect it.")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_ERROR)
                 .setAutoCancel(true)

@@ -19,7 +19,11 @@ import java.io.IOException
 data class SendTiming(
     val pushReceivedAtMillis: Long = 0,
     val sendAttemptedAtMillis: Long = 0,
+    val expiresAtMillis: Long? = null,
 )
+
+internal fun messageExpired(expiresAtMillis: Long?, nowMillis: Long): Boolean =
+    expiresAtMillis != null && nowMillis >= expiresAtMillis
 
 object SMSHelper {
     private const val TAG = "SMSHelper"
@@ -27,6 +31,8 @@ object SMSHelper {
     private const val PHONE_PERMISSION_MESSAGE = "Phone permission not granted"
     const val ERROR_MESSAGE_TOO_LARGE = "MESSAGE_TOO_LARGE"
     const val MESSAGE_TOO_LARGE_TEXT = "The message is too long for this phone to queue."
+    private const val ERROR_MESSAGE_EXPIRED = "MESSAGE_EXPIRED"
+    private const val MESSAGE_EXPIRED_TEXT = "This message expired before the phone could send it."
 
     /** The PERMISSION_DENIED text for a send that needs both permissions. */
     fun permissionDeniedMessage(smsGranted: Boolean): String =
@@ -54,7 +60,6 @@ object SMSHelper {
         }
         return try {
             send(SmsManager.getDefault(), phoneNo, message, smsId, smsBatchId, context, timing, sim)
-            true
         } catch (e: Exception) {
             TextbeeUtils.logException(e, "Exception when sending SMS")
             reportSendingError(context, smsId, smsBatchId, e.message, timing, sim)
@@ -90,7 +95,6 @@ object SMSHelper {
                 SmsManager.getDefault()
             }
             send(smsManager, phoneNo, message, smsId, smsBatchId, context, timing, sim)
-            true
         } catch (e: Exception) {
             TextbeeUtils.logException(e, "Exception when sending SMS from specific SIM")
             reportSendingError(context, smsId, smsBatchId, e.message, timing, sim)
@@ -107,7 +111,7 @@ object SMSHelper {
         context: Context,
         timing: SendTiming,
         sim: SimReport?
-    ) {
+    ): Boolean {
         val parts = smsManager.divideMessage(message)
         val multipart = parts.size > 1
         val sentIntents = ArrayList<PendingIntent>(parts.size)
@@ -125,10 +129,27 @@ object SMSHelper {
             SendMarkerStore.Begin.DUPLICATE -> {
                 Log.d(TAG, "SMS already handed to the radio, skipping - ID: $smsId")
                 DuplicateSkip.report(context, smsId, phoneNo, smsBatchId)
-                return
+                return false
             }
             SendMarkerStore.Begin.WRITE_FAILED ->
                 throw IOException("Could not record the send on this phone, so the message was not sent")
+        }
+
+        // WorkManager can wake after an offline phone reconnects or a pacing delay ends.
+        // Check after setup and the durable marker, immediately before calling SmsManager.
+        val now = System.currentTimeMillis()
+        if (messageExpired(timing.expiresAtMillis, now)) {
+            markers.finish(smsId, phoneNo, SendMarkerStore.FAILED, ERROR_MESSAGE_EXPIRED, MESSAGE_EXPIRED_TEXT)
+            updateSMSStatus(context, SMSDTO().apply {
+                this.smsId = smsId
+                this.smsBatchId = smsBatchId
+                status = "FAILED"
+                failedAtInMillis = now
+                errorCode = ERROR_MESSAGE_EXPIRED
+                errorMessage = MESSAGE_EXPIRED_TEXT
+                pushReceivedAtInMillis = timing.pushReceivedAtMillis
+            })
+            return false
         }
 
         try {
@@ -141,6 +162,7 @@ object SMSHelper {
             markers.finish(smsId, phoneNo, SendMarkerStore.FAILED, "SENDING_EXCEPTION", e.message)
             throw e
         }
+        return true
     }
 
     internal fun reportPermissionError(

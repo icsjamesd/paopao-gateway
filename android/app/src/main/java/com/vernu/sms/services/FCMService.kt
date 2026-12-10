@@ -29,7 +29,6 @@ class FCMService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        Log.d(TAG, remoteMessage.data.toString())
         val pushReceivedAt = System.currentTimeMillis()
 
         try {
@@ -129,7 +128,7 @@ class FCMService : FirebaseMessagingService() {
                 SmsSendWorker.enqueue(
                     this, recipient, smsPayload.message ?: "",
                     smsPayload.smsId, smsPayload.smsBatchId, smsPayload.simSubscriptionId,
-                    smsPayload.simSlotIndex, pushReceivedAt, deviceId
+                    smsPayload.simSlotIndex, pushReceivedAt, deviceId, smsPayload.expiresAtMillis
                 )
             } catch (e: Exception) {
                 TextbeeUtils.logException(e, "Could not queue a pushed message")

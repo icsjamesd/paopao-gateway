@@ -2,10 +2,10 @@
     <!-- Base application theme. -->
     <style name="Theme.SMSGateway" parent="android:Theme.Material">
         <!-- Primary brand color. -->
-        <item name="android:colorPrimary">#C4620A</item>
-        <item name="android:colorPrimaryDark">#A04405</item>
+        <item name="android:colorPrimary">#F2DBCF</item>
+        <item name="android:colorPrimaryDark">#211B17</item>
         <!-- Secondary brand color. -->
-        <item name="android:colorAccent">#B45309</item>
+        <item name="android:colorAccent">#A9D2C8</item>
         <!-- Status bar color. -->
         <item name="android:statusBarColor" tools:targetApi="l">?android:attr/colorPrimaryDark</item>
         <!-- Dark mode specific overrides -->
@@ -20,10 +20,10 @@
     <!-- Theme without action bar -->
     <style name="Theme.SMSGateway.NoActionBar" parent="android:Theme.Material.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="android:colorPrimary">#C4620A</item>
-        <item name="android:colorPrimaryDark">#A04405</item>
+        <item name="android:colorPrimary">#F2DBCF</item>
+        <item name="android:colorPrimaryDark">#211B17</item>
         <!-- Secondary brand color. -->
-        <item name="android:colorAccent">#B45309</item>
+        <item name="android:colorAccent">#A9D2C8</item>
         <!-- Status bar color. -->
         <item name="android:statusBarColor" tools:targetApi="l">?android:attr/colorPrimaryDark</item>
         <!-- Dark mode specific overrides -->

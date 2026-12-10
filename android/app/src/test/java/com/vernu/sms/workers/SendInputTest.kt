@@ -1,5 +1,8 @@
 package com.vernu.sms.workers
 
+import com.google.gson.Gson
+import com.vernu.sms.helpers.messageExpired
+import com.vernu.sms.models.SMSPayload
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -48,5 +51,21 @@ class SendInputTest {
         val withId = SmsSendWorker.sendInput("+15555550100", "hi", "m1", null, null, null, 0L, "6a1b2c3d4e5f60718293a4b5")!!
         assertEquals("6a1b2c3d4e5f60718293a4b5", withId.getString(SmsSendWorker.KEY_DEVICE_ID))
         assertNull(input("hi")!!.getString(SmsSendWorker.KEY_DEVICE_ID))
+    }
+
+    @Test
+    fun theServerDeadlineSurvivesTheWorkManagerQueue() {
+        val payload = Gson().fromJson("""{"expiresAtMillis":1700000000000}""", SMSPayload::class.java)
+        val job = SmsSendWorker.sendInput(
+            "+639171234567", "Verification code", "m1", "b1", null, null, 0L,
+            expiresAtMillis = payload.expiresAtMillis
+        )!!
+        val deadline = job.keyValueMap[SmsSendWorker.KEY_EXPIRES_AT] as? Long
+
+        assertEquals(1700000000000L, deadline)
+        assertFalse(messageExpired(deadline, 1699999999999L))
+        assertTrue(messageExpired(deadline, 1700000000000L))
+        assertTrue(messageExpired(deadline, 1700000000001L))
+        assertFalse(messageExpired(null, 1700000000001L))
     }
 }

@@ -60,6 +60,12 @@ export class SMS {
   @Prop({ type: Date })
   requestedAt: Date
 
+  @Prop({ type: Date })
+  expiresAt?: Date
+
+  @Prop({ type: Boolean })
+  hideFromHistory?: boolean
+
   // The other party's number in standard form (recipient for sent, sender
   // for received). See contact-number.ts. Absent on rows stored before it.
   @Prop({ type: String })

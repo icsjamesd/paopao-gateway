@@ -1,0 +1,132 @@
+name: PaoPao Gateway release candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paopao-gateway-release-candidate
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Test API before packaging
+        working-directory: api
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.14.2 --activate
+          pnpm install --frozen-lockfile
+          pnpm test --runInBand
+
+      - name: Build both release images from the same commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tag="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          api_image="$repo/api:$tag"
+          web_image="$repo/web:$tag"
+          common=(
+            --platform linux/amd64
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            --label "org.opencontainers.image.revision=$GITHUB_SHA"
+            --label "org.opencontainers.image.licenses=AGPL-3.0-only"
+          )
+          docker build "${common[@]}" -t "$api_image" -f api/Dockerfile api
+          docker build "${common[@]}" -t "$web_image" -f web/Dockerfile.paopao web
+          printf 'API_IMAGE=%s\nWEB_IMAGE=%s\n' "$api_image" "$web_image" >> "$GITHUB_ENV"
+
+      - name: Smoke test the packaged API and dashboard
+        run: |
+          for image in "$API_IMAGE" "$WEB_IMAGE"; do
+            test "$(docker run --rm --network none --entrypoint id "$image" -u)" -ne 0
+          done
+          cleanup() {
+            status=$?
+            if (( status != 0 )); then
+              docker logs gateway-smoke-api || true
+              docker logs gateway-smoke-web || true
+            fi
+            docker rm -f gateway-smoke-api gateway-smoke-web gateway-smoke-mongo gateway-smoke-redis >/dev/null 2>&1 || true
+            docker network rm gateway-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker network create --internal gateway-smoke
+          docker run -d --network gateway-smoke --name gateway-smoke-mongo mongo:8.0
+          docker run -d --network gateway-smoke --name gateway-smoke-redis redis:7-alpine
+          # Firebase validates the key format at startup. This local key has no
+          # corresponding project and the isolated containers cannot send SMS.
+          FIREBASE_PRIVATE_KEY=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null)
+          export FIREBASE_PRIVATE_KEY
+          docker run -d --network gateway-smoke --name gateway-smoke-api \
+            -e PORT=3001 -e MONGO_URI=mongodb://gateway-smoke-mongo:27017/gateway \
+            -e REDIS_URL=redis://gateway-smoke-redis:6379 -e USE_SMS_QUEUE=true \
+            -e JWT_SECRET=isolated-smoke-jwt-secret-for-gateway \
+            -e PAOPAO_GATEWAY_SERVICE_TOKEN=isolated-smoke-service-token-for-gateway \
+            -e FIREBASE_PROJECT_ID=gateway-smoke -e FIREBASE_CLIENT_EMAIL=ci@gateway-smoke.invalid \
+            -e FIREBASE_PRIVATE_KEY "$API_IMAGE"
+          docker run -d --network gateway-smoke --name gateway-smoke-web \
+            -e PAOPAO_CONNECT_URL=https://paopao.ph \
+            -e "PAOPAO_GATEWAY_SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" \
+            "$WEB_IMAGE"
+          docker exec gateway-smoke-web node -e '
+            (async () => {
+              for (let attempt = 0; attempt < 30; attempt++) {
+                try {
+                  const home = await fetch("http://127.0.0.1:3000/", { signal: AbortSignal.timeout(6000) });
+                  if (!home.ok || !(await home.text()).includes("PaoPao Gateway")) throw Error("Dashboard failed");
+                  const result = await fetch("http://gateway-smoke-api:3001/api/v1/health", { signal: AbortSignal.timeout(6000) });
+                  const data = await result.json();
+                  if (result.ok && data.status === "ok" && data.mongo === "ok" && data.redis === "ok") return;
+                } catch {}
+                await new Promise(resolve => setTimeout(resolve, 2000));
+              }
+              throw Error("Gateway dashboard or API dependencies did not become ready");
+            })().catch(error => { console.error(error); process.exitCode = 1; });'
+
+      - name: Publish image digests and record the release candidate
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$API_IMAGE"
+          docker push "$WEB_IMAGE"
+
+          api_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$API_IMAGE")
+          web_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$WEB_IMAGE")
+          [[ "$api_ref" == "${API_IMAGE%:*}"@sha256:* && "$web_ref" == "${WEB_IMAGE%:*}"@sha256:* ]]
+
+          jq -n \
+            --arg revision "$GITHUB_SHA" \
+            --arg source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" \
+            --arg api "$api_ref" --arg web "$web_ref" \
+            '{revision:$revision,source:$source,images:{api:$api,web:$web}}' > gateway-candidate.json
+
+          {
+            echo '### PaoPao Gateway image references'
+            printf '\n- API `%s`\n- Web `%s`\n' "$api_ref" "$web_ref"
+            echo 'Set GHCR package visibility to Public after the first upload if Dokploy pulls anonymously.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gateway-candidate.json
+          if-no-files-found: error

@@ -70,7 +70,8 @@ object RecoveryPoll {
                     try {
                         if (SmsSendWorker.enqueue(
                                 context, recipient, message, smsId, payload.smsBatchId,
-                                payload.simSubscriptionId, payload.simSlotIndex, receivedAt, deviceId
+                                payload.simSubscriptionId, payload.simSlotIndex, receivedAt, deviceId,
+                                payload.expiresAtMillis
                             )
                         ) enqueued++
                     } catch (e: Exception) {

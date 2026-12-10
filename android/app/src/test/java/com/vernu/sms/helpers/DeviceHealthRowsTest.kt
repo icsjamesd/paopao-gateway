@@ -30,7 +30,7 @@ class DeviceHealthRowsTest {
         val noReceive = allGood.copy(hasReceiveSmsPermission = false)
         val on = DeviceHealthRows.build(inputs(noReceive).copy(receiveSmsEnabled = true)).first { it.id == "permission_receive_sms" }
         assertEquals(HealthStatus.RED, on.status)
-        assertEquals("Not allowed. textbee cannot receive SMS.", on.detail)
+        assertEquals("Not allowed. PaoPao Gateway cannot receive SMS.", on.detail)
         assertEquals(HealthAction.GRANT_SMS, on.action)
         assertTrue(on.countsAsIssue)
 
@@ -73,9 +73,9 @@ class DeviceHealthRowsTest {
     fun missingSendSmsOnAndroid15MentionsRestrictedSettings() {
         val noSend = allGood.copy(hasSendSmsPermission = false)
         val row35 = DeviceHealthRows.build(inputs(noSend).copy(sdkInt = 35)).first { it.id == "permission_send_sms" }
-        assertTrue(row35.detail.startsWith("Not allowed. textbee cannot send SMS."))
+        assertTrue(row35.detail.startsWith("Not allowed. PaoPao Gateway cannot send SMS."))
         assertTrue(row35.detail.contains("restricted settings"))
-        assertEquals("Not allowed. textbee cannot send SMS.",
+        assertEquals("Not allowed. PaoPao Gateway cannot send SMS.",
             DeviceHealthRows.build(inputs(noSend).copy(sdkInt = 34)).first { it.id == "permission_send_sms" }.detail)
     }
 
@@ -101,13 +101,13 @@ class DeviceHealthRowsTest {
                     assertEquals(label, if (granted) "Allowed" else detail, item.detail)
                     assertEquals(label, if (granted) HomeCard.NONE else home, item.homeCard)
                 }
-                check(items[0], send, HealthStatus.RED, "Not allowed. textbee cannot send SMS.", HomeCard.RED)
-                if (receiveOn) check(items[1], receive, HealthStatus.RED, "Not allowed. textbee cannot receive SMS.", HomeCard.RED)
+                check(items[0], send, HealthStatus.RED, "Not allowed. PaoPao Gateway cannot send SMS.", HomeCard.RED)
+                if (receiveOn) check(items[1], receive, HealthStatus.RED, "Not allowed. PaoPao Gateway cannot receive SMS.", HomeCard.RED)
                 else check(items[1], receive, HealthStatus.AMBER, "Not allowed. Needed only when receive SMS is on.", HomeCard.NONE)
                 check(items[2], phone, HealthStatus.AMBER,
                     "Not allowed. Needed to choose a SIM and to report which SIM was used.", HomeCard.AMBER)
                 check(items[3], notifications, HealthStatus.AMBER,
-                    "Not allowed. textbee cannot show that it is running, and Android stops it sooner in the background.", HomeCard.NONE)
+                    "Not allowed. PaoPao Gateway cannot show that it is running, and Android stops it sooner in the background.", HomeCard.NONE)
 
                 // The badge counts red permission rows only
                 val expectedRed = listOf(!send, !receive && receiveOn).count { it }
@@ -133,12 +133,12 @@ class DeviceHealthRowsTest {
         val row = DeviceHealthRows.apiKeyRow(now) { "Nov 12, 2026, 3:04 PM" }
         assertEquals("Connection", row.title)
         assertEquals(HealthStatus.AMBER, row.status)
-        assertEquals("Disconnected since Nov 12, 2026, 3:04 PM. textbee cannot send or receive messages on this device until you reconnect it.", row.detail)
+        assertEquals("Disconnected since Nov 12, 2026, 3:04 PM. PaoPao Gateway cannot send or receive messages on this device until you reconnect it.", row.detail)
         assertEquals(HealthAction.ADD_API_KEY, row.action)
         assertEquals("Reconnect", row.actionLabel)
 
         val rows = DeviceHealthRows.build(inputs().copy(apiKeyRejectedAtMs = now, timeText = { "then" }))
-        assertEquals("Disconnected since then. textbee cannot send or receive messages on this device until you reconnect it.",
+        assertEquals("Disconnected since then. PaoPao Gateway cannot send or receive messages on this device until you reconnect it.",
             rows.first { it.id == "api_key" }.detail)
         assertEquals(1, DeviceHealthRows.issueCount(rows))
     }

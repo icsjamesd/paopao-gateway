@@ -56,6 +56,7 @@ export function pendingRecoveryFilter(
     // A withheld push is never handed out another way
     errorCode: { $ne: FCM_SEND_SKIPPED_ERROR_CODE },
     $and: [
+      { $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }] },
       {
         $or: [
           // The row says when it may be taken
@@ -87,6 +88,7 @@ export function toRecoveryPayload(sms: {
   smsBatch?: unknown
   message?: string
   recipient?: string
+  expiresAt?: Date
 } & StoredSimRequest) {
   const batch = (sms.smsBatch as { _id?: unknown })?._id ?? sms.smsBatch
   return {
@@ -94,6 +96,7 @@ export function toRecoveryPayload(sms: {
     smsBatchId: batch ? String(batch) : undefined,
     message: sms.message,
     recipients: [sms.recipient],
+    ...(sms.expiresAt && { expiresAtMillis: sms.expiresAt.getTime() }),
     ...simPayloadFor(sms),
   }
 }

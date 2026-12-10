@@ -96,7 +96,7 @@ fun DashboardScreen(
         }
     }
 
-    val permissions = rememberPermissionBanners(state.isReceiveSmsEnabled)
+    val permissions = rememberPermissionBanners(false)
 
     fun openReconnect() = context.startActivity(OnboardingActivity.addApiKeyIntent(context))
 
@@ -115,7 +115,7 @@ fun DashboardScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "textbee.dev",
+                                text = "PaoPao Gateway",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -160,7 +160,7 @@ fun DashboardScreen(
                         DashboardBanner(
                             tone = BannerTone.WARNING,
                             title = "This device is disconnected",
-                            lines = listOf("textbee cannot send or receive messages on this device until you reconnect it."),
+                            lines = listOf("PaoPao Gateway can send messages after you reconnect this phone."),
                             actionLabel = "Reconnect",
                             onAction = { openReconnect() }
                         )
@@ -181,8 +181,7 @@ fun DashboardScreen(
             DeviceIdentityHeader(deviceName = state.deviceName, deviceId = state.deviceId)
             DeviceControlsCard(
                 state = state,
-                onToggle = { viewModel.toggleGateway(it) },
-                onReceiveSmsToggle = { viewModel.setReceiveSms(it) }
+                onToggle = { viewModel.toggleGateway(it) }
             )
             if (state.availableSims.isNotEmpty()) {
                 // Own gap, so the label sits close to its card
@@ -198,11 +197,6 @@ fun DashboardScreen(
                     SimCardsSection(sims = state.availableSims)
                 }
             }
-            SubscriptionCard(
-                subscription = state.subscription,
-                isLoading = state.isSubscriptionLoading,
-                unavailable = state.subscriptionUnavailable
-            )
             QuickActionsSection()
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -238,8 +232,7 @@ private fun InsetDivider() {
 @Composable
 private fun DeviceControlsCard(
     state: DashboardState,
-    onToggle: (Boolean) -> Unit,
-    onReceiveSmsToggle: (Boolean) -> Unit
+    onToggle: (Boolean) -> Unit
 ) {
     FlatCard {
         GatewayStatusRow(
@@ -247,34 +240,6 @@ private fun DeviceControlsCard(
             busy = state.isTogglingGateway,
             onToggle = onToggle
         )
-        InsetDivider()
-        // Start padding lines the text up with the gateway text
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 40.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(
-                    text = "Receive SMS",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "Received messages appear in your dashboard and API",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(
-                checked = state.isReceiveSmsEnabled,
-                onCheckedChange = onReceiveSmsToggle,
-                modifier = Modifier.semantics { contentDescription = "Receive SMS" }
-            )
-        }
     }
 }
 

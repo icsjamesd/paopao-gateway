@@ -22,10 +22,7 @@ object UpdateNotifier {
     fun shouldNotify(enabled: Boolean, latestCode: Int, installedCode: Int, lastNotifiedCode: Int): Boolean =
         enabled && latestCode > installedCode && latestCode != lastNotifiedCode
 
-    fun downloadUrl(): String {
-        val versionInfo = "${BuildConfig.VERSION_NAME}(${BuildConfig.VERSION_CODE})"
-        return "https://textbee.dev/download?currentVersion=${Uri.encode(versionInfo)}"
-    }
+    fun downloadUrl(): String = BuildConfig.GATEWAY_WEB_URL
 
     fun maybeNotify(context: Context) {
         val latest = DeviceConfig.latestVersionCode(context)
@@ -54,7 +51,7 @@ object UpdateNotifier {
         val versionName = DeviceConfig.latestVersionName(context) ?: "a newer version"
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("textbee $versionName is available")
+            .setContentTitle("PaoPao Gateway $versionName is available")
             .setContentText("This update improves message sending in the background. Tap to download.")
             .setContentIntent(open)
             .setAutoCancel(true)

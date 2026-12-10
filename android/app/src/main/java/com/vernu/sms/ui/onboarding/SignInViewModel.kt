@@ -49,7 +49,7 @@ enum class SignInPhase { IDLE, CREATING, WAITING, FINISHING, DONE, FINISH_FAILED
 
 const val GET_NEW_CODE = "Get a new code"
 const val TRY_AGAIN = "Try again"
-const val SIGN_IN_AGAIN = "Sign in with textbee"
+const val SIGN_IN_AGAIN = "Start pairing again"
 
 // Google Play services can hang; the screen must not wait for ever
 private const val PUSH_TOKEN_LIMIT_MS = 30_000L
@@ -163,11 +163,14 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
                     pollSeconds = request.pollSeconds
                     anchorCountdown(request.secondsLeft, (request.secondsLeft ?: 0L) * 1000)
                     _state.value = stateOf(started, SignInPhase.WAITING)
-                    if (request.autoOpenBrowser && request.linkUrl != null) _openBrowser.trySend(request.linkUrl)
                     maybePoll()
                 }
                 is DeviceLink.CreateResult.UseApiKey ->
-                    _state.value = SignInState(phase = SignInPhase.IDLE, keyFallback = result.message)
+                    _state.value = SignInState(
+                        phase = SignInPhase.ENDED,
+                        message = "Pairing is unavailable. Ask your PaoPao administrator to check the gateway.",
+                        actionLabel = TRY_AGAIN
+                    )
                 is DeviceLink.CreateResult.Failed ->
                     _state.value = SignInState(phase = SignInPhase.ENDED, message = result.message, actionLabel = TRY_AGAIN)
             }

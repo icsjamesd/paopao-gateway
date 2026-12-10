@@ -8,7 +8,7 @@ plugins {
 }
 
 // Release signing reads environment variables first, then android/keystore.properties.
-def releaseSigningKeys = ['TEXTBEE_KEYSTORE_PATH', 'TEXTBEE_KEYSTORE_PASSWORD', 'TEXTBEE_KEY_ALIAS', 'TEXTBEE_KEY_PASSWORD']
+def releaseSigningKeys = ['PAOPAO_GATEWAY_KEYSTORE_PATH', 'PAOPAO_GATEWAY_KEYSTORE_PASSWORD', 'PAOPAO_GATEWAY_KEY_ALIAS', 'PAOPAO_GATEWAY_KEY_PASSWORD']
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('keystore.properties')
 if (keystorePropertiesFile.exists()) {
@@ -21,30 +21,36 @@ def expandHome = { String path ->
     (path == '~' || path.startsWith('~/')) ? System.getProperty('user.home') + path.substring(1) : path
 }
 
+def gatewayApi = providers.gradleProperty('paopaoGatewayApiBaseUrl')
+    .orElse('https://gateway.paopao.ph/api/v1/').get()
+def gatewayUri = new URI(gatewayApi)
+if (gatewayUri.scheme != 'https' || !gatewayUri.host || gatewayUri.userInfo ||
+        gatewayUri.query != null || gatewayUri.fragment != null || gatewayUri.path != '/api/v1/' ||
+        !(gatewayApi ==~ /https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?\/api\/v1\//)) {
+    throw new GradleException('paopaoGatewayApiBaseUrl must be an HTTPS URL ending with /api/v1/.')
+}
+def gatewayWeb = gatewayApi.substring(0, gatewayApi.length() - '/api/v1/'.length())
+
 android {
     compileSdk = 37
 
     defaultConfig {
         minSdk 24
         targetSdk = 36
-        versionCode 24
-        versionName "2.12.0"
+        versionCode 25
+        versionName "1.0.0"
+        buildConfigField "String", "API_BASE_URL", "\"${gatewayApi}\""
+        buildConfigField "String", "GATEWAY_WEB_URL", "\"${gatewayWeb}\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
-        debug {
-            storeFile file("${System.getenv("HOME")}/.android/debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
-        }
         release {
             if (missingReleaseSigningKeys.isEmpty()) {
-                storeFile rootProject.file(expandHome(releaseSigningValue('TEXTBEE_KEYSTORE_PATH')))
-                storePassword releaseSigningValue('TEXTBEE_KEYSTORE_PASSWORD')
-                keyAlias releaseSigningValue('TEXTBEE_KEY_ALIAS')
-                keyPassword releaseSigningValue('TEXTBEE_KEY_PASSWORD')
+                storeFile rootProject.file(expandHome(releaseSigningValue('PAOPAO_GATEWAY_KEYSTORE_PATH')))
+                storePassword releaseSigningValue('PAOPAO_GATEWAY_KEYSTORE_PASSWORD')
+                keyAlias releaseSigningValue('PAOPAO_GATEWAY_KEY_ALIAS')
+                keyPassword releaseSigningValue('PAOPAO_GATEWAY_KEY_PASSWORD')
             }
         }
     }
@@ -54,7 +60,7 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig = signingConfigs.release
-            manifestPlaceholders = [crashReportsEnabled: "true"]
+            manifestPlaceholders = [crashReportsEnabled: "false"]
         }
         debug {
             minifyEnabled false
@@ -69,19 +75,17 @@ android {
     productFlavors {
         dev {
             dimension "environment"
-            applicationId "com.vernu.sms.dev"
+            applicationId "ph.paopao.gateway.dev"
             versionNameSuffix "-dev"
-            buildConfigField "String", "API_BASE_URL", '"https://api.dev.textbee.dev/api/v1/"'
             buildConfigField "String", "ENVIRONMENT", '"development"'
-            resValue "string", "app_name", "textbee.dev (Dev)"
+            resValue "string", "app_name", "PaoPao Gateway (Dev)"
         }
         
         prod {
             dimension "environment"
-            applicationId "com.vernu.sms"
-            buildConfigField "String", "API_BASE_URL", '"https://api.textbee.dev/api/v1/"'
+            applicationId "ph.paopao.gateway"
             buildConfigField "String", "ENVIRONMENT", '"production"'
-            resValue "string", "app_name", "textbee.dev"
+            resValue "string", "app_name", "PaoPao Gateway"
         }
 
         // direct: the build offered as a download, with self-update and website links
@@ -109,39 +113,11 @@ android {
     namespace = 'com.vernu.sms'
 }
 
-// The prod package name per channel, from the Gradle properties
-// textbeeDirectApplicationId and textbeeStoreApplicationId. Unset means
-// com.vernu.sms, so a build without them is the same as before. A property
-// that is set but empty is an error.
-def releasePackage = { String property ->
-    if (!project.hasProperty(property)) return 'com.vernu.sms'
-    def value = project.property(property)?.toString()?.trim() ?: ''
-    if (value.isEmpty()) {
-        throw new GradleException("${property} is set but empty. Give a package name or leave it out.")
-    }
-    if (!(value ==~ /[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+/)) {
-        throw new GradleException("${property} is not a valid package name: ${value}")
-    }
-    value
-}
-def releasePackages = [
-    direct: releasePackage('textbeeDirectApplicationId'),
-    store : releasePackage('textbeeStoreApplicationId'),
-]
-
 androidComponents {
     onVariants(selector().all()) { variant ->
         def flavors = variant.productFlavors.collectEntries { [(it.first): it.second] }
-        if (flavors.environment == 'prod') {
-            def releaseId = releasePackages[flavors.channel]
-            if (releaseId == null) {
-                throw new GradleException("No release package name for channel: ${flavors.channel}")
-            }
-            variant.applicationId.set(releaseId)
-        }
-        // The store build shows a plain launcher name
         if (flavors.channel == 'store') {
-            def name = flavors.environment == 'prod' ? 'textbee' : 'textbee (Dev)'
+            def name = flavors.environment == 'prod' ? 'PaoPao Gateway' : 'PaoPao Gateway (Dev)'
             variant.resValues.put(variant.makeResValueKey('string', 'app_name'), new ResValue(name, null))
         }
     }

@@ -48,26 +48,20 @@ fun PermissionsScreen(
             PermissionItem(
                 permission = Manifest.permission.SEND_SMS,
                 label = "Send SMS",
-                rationale = "Required to send messages from your device",
-                icon = Icons.Default.Sms
-            ),
-            PermissionItem(
-                permission = Manifest.permission.RECEIVE_SMS,
-                label = "Receive SMS",
-                rationale = "Required to receive and forward incoming messages",
+                rationale = "Lets this phone send messages from your business SIM",
                 icon = Icons.Default.Sms
             ),
             PermissionItem(
                 permission = Manifest.permission.READ_PHONE_STATE,
-                label = "Phone State",
-                rationale = "Required to detect SIM cards for multi-SIM support",
+                label = "SIM detection",
+                rationale = "Lets you choose a SIM if this phone has more than one",
                 icon = Icons.Default.PhoneAndroid
             )
         ) + if (Build.VERSION.SDK_INT >= 33) listOf(
             PermissionItem(
                 permission = "android.permission.POST_NOTIFICATIONS",
                 label = "Notifications",
-                rationale = "Lets textbee show that it is running and sending in the background",
+                rationale = "Lets PaoPao Gateway show when it is running in the background",
                 icon = Icons.Default.Notifications
             )
         ) else emptyList()
@@ -247,7 +241,7 @@ fun PermissionsScreen(
 
             TextButton(
                 onClick = {
-                    Links.open(context, "https://textbee.dev/privacy-policy?view=app")
+                    Links.open(context, "https://paopao.ph/privacy")
                 },
                 contentPadding = PaddingValues(0.dp)
             ) {

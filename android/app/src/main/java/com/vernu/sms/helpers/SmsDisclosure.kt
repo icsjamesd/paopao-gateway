@@ -6,12 +6,9 @@ import com.vernu.sms.AppConstants
 
 // The text shown before Android asks for an SMS permission
 object SmsDisclosure {
-    const val TITLE = "How textbee uses SMS"
-    const val BODY = "textbee sends the text messages that you or your apps queue in your textbee account, " +
-        "from this phone's SIM. Your carrier may charge for them. If you turn on receiving, textbee uploads " +
-        "incoming text messages (sender number, message text and time) to your textbee account and to any " +
-        "webhooks you set up, even when the app is closed. textbee also uploads the phone's SIM details " +
-        "(carrier and SIM name) so you can choose a SIM. textbee does not read your existing message history."
+    const val TITLE = "How PaoPao Gateway uses SMS"
+    const val BODY = "PaoPao Connect sends wallet codes and opted-in campaign messages from this phone's business SIM. " +
+        "Your carrier may charge for SMS. The gateway uses SIM details to let you choose the SIM and reports send status to PaoPao Connect."
     const val AGREE = "Agree and continue"
     const val NOT_NOW = "Not now"
 

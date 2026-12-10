@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,12 +27,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,8 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
-import com.vernu.sms.BuildConfig
-import com.vernu.sms.helpers.BrowserTab
 import com.vernu.sms.helpers.DeviceLink
 import com.vernu.sms.ui.onboarding.SignInPhase
 import com.vernu.sms.ui.onboarding.SignInState
@@ -63,7 +58,6 @@ fun SignInScreen(
     onContinue: (deviceId: String, deviceName: String) -> Unit
 ) {
     val state by viewModel.state.collectAsState()
-    val context = LocalContext.current
 
     // Asks the server only while this screen can be seen
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -88,14 +82,6 @@ fun SignInScreen(
     DisposableEffect(waiting) {
         view.keepScreenOn = waiting
         onDispose { view.keepScreenOn = false }
-    }
-
-    // Opened on this phone, so the page can send the user back here after approval
-    val openLink = { url: String ->
-        viewModel.onBrowserResult(BrowserTab.open(context, DeviceLink.appLink(url, BuildConfig.APPLICATION_ID)))
-    }
-    LaunchedEffect(Unit) {
-        viewModel.openBrowser.collect { url -> openLink(url) }
     }
 
     // A normal start always comes with a sign-in in progress
@@ -127,13 +113,7 @@ fun SignInScreen(
             when (state.phase) {
                 SignInPhase.IDLE, SignInPhase.CREATING -> Busy(null)
                 SignInPhase.FINISHING -> Busy("Connecting your device…")
-                SignInPhase.WAITING -> Waiting(
-                    state = state,
-                    onOpenBrowser = {
-                        state.linkUrl?.let { openLink(it) }
-                    },
-                    onCancel = onCancel
-                )
+                SignInPhase.WAITING -> Waiting(state, onCancel)
                 SignInPhase.DONE -> Done(state = state, onContinue = continueOn)
                 SignInPhase.FINISH_FAILED -> Problem(
                     message = state.message,
@@ -169,49 +149,19 @@ private fun Busy(text: String?) {
 }
 
 @Composable
-private fun Waiting(state: SignInState, onOpenBrowser: () -> Unit, onCancel: () -> Unit) {
-    val clipboard = LocalClipboardManager.current
-
+private fun Waiting(state: SignInState, onCancel: () -> Unit) {
     Text(
-        text = "Enter this code in your browser",
+        text = "Pair this phone",
         style = MaterialTheme.typography.headlineMedium
     )
-    Spacer(modifier = Modifier.height(24.dp))
-
-    CodeBox(state)
     Spacer(modifier = Modifier.height(16.dp))
-
-    if (state.linkUrl != null) {
-        ChoiceCard(heading = "On this phone") {
-            Button(onClick = onOpenBrowser, modifier = Modifier.fillMaxWidth()) {
-                Text(if (state.browserOpened) "Open browser again" else "Continue on this phone")
-            }
-            if (state.noBrowser) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "No browser found on this phone. On a computer, go to ${state.manualUrl} and enter this code.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = { clipboard.setText(AnnotatedString(state.manualUrl)) }) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(18.dp))
-                    }
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-    }
-
-    ChoiceCard(heading = "On a computer") {
-        Text(
-            text = "Open ${state.manualUrl} and enter the code.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-
+    Text(
+        text = "Sign in to your business in PaoPao Connect. Open PaoPao Gateway and enter the code below.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(modifier = Modifier.height(24.dp))
+    CodeBox(state)
     Spacer(modifier = Modifier.height(24.dp))
     TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
         Text("Cancel")
@@ -344,22 +294,8 @@ private fun PulseDot() {
 }
 
 @Composable
-private fun ChoiceCard(heading: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = heading, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.height(8.dp))
-            content()
-        }
-    }
-}
-
-@Composable
 private fun Done(state: SignInState, onContinue: () -> Unit) {
-    val label = state.accountLabel ?: "your textbee account"
+    val label = state.accountLabel ?: "your PaoPao business"
     val name = state.deviceName.orEmpty()
     Column(
         modifier = Modifier

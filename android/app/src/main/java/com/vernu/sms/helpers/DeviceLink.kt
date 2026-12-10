@@ -33,7 +33,7 @@ object DeviceLink {
     // Below this the time left shows in the warning colour
     const val SHORT_TIME_SECONDS = 60L
 
-    const val FALLBACK_MANUAL_URL = "app.textbee.dev/link-device"
+    const val FALLBACK_MANUAL_URL = "PaoPao Gateway in PaoPao Connect"
 
     const val UNAVAILABLE = "Sign-in is not available right now. Use an API key instead."
     const val NO_CONNECTION = "No internet connection. Check your network and retry."

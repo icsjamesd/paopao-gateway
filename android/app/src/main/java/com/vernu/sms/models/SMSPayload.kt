@@ -5,6 +5,7 @@ class SMSPayload {
     var message: String? = null
     var smsId: String? = null
     var smsBatchId: String? = null
+    var expiresAtMillis: Long? = null
     var simSubscriptionId: Int? = null
     // Zero-based. Null when the request names no slot; it wins over simSubscriptionId.
     var simSlotIndex: Int? = null
