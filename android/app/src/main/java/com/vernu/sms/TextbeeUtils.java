@@ -261,19 +261,6 @@ public class TextbeeUtils {
                 Log.d(TAG, "Could not get roaming state for subscription " + subscriptionId);
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                try {
-                    ServiceState serviceState = forSim.getServiceState();
-                    if (serviceState != null) {
-                        simInfo.setServiceState(serviceStateName(serviceState.getState()));
-                    }
-                } catch (SecurityException e) {
-                    Log.d(TAG, "Permission denied when reading service state for subscription " + subscriptionId);
-                } catch (Exception e) {
-                    Log.d(TAG, "Could not get service state for subscription " + subscriptionId);
-                }
-            }
-
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 try {
                     if (forSim.getSignalStrength() != null) {

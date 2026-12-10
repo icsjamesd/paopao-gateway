@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.content.Intent
 import android.os.Build
@@ -434,7 +435,7 @@ private fun MessageDetailDialog(message: SmsMessage, events: List<LogEntry>, onD
                     Divider()
                     Text("Timeline", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     var previous: Long? = null
-                    val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+                    val timeFmt = SimpleDateFormat("HH:mm:ss", LocalConfiguration.current.locales[0])
                     steps.forEach { step ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(

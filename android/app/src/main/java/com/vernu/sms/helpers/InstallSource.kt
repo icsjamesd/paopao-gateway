@@ -36,6 +36,7 @@ object InstallSource {
         val appContext = context.applicationContext ?: context
         val result = resolve(Build.VERSION.SDK_INT, object : InstallSourceReader {
             override fun installSourceInfo(): Pair<String?, String?> {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return Pair(null, null)
                 val info = appContext.packageManager.getInstallSourceInfo(appContext.packageName)
                 return Pair(info.installingPackageName, info.initiatingPackageName)
             }
