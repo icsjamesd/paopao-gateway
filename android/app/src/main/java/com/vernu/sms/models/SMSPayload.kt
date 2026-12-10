@@ -6,6 +6,8 @@ class SMSPayload {
     var smsId: String? = null
     var smsBatchId: String? = null
     var expiresAtMillis: Long? = null
+    // Managed campaigns must obtain a fresh server permit at radio handoff.
+    var requiresAuthorization: Boolean = false
     var simSubscriptionId: Int? = null
     // Zero-based. Null when the request names no slot; it wins over simSubscriptionId.
     var simSlotIndex: Int? = null

@@ -10,6 +10,21 @@ describe('pending recovery filter', () => {
   const deviceId = new Types.ObjectId().toHexString()
   const filter = pendingRecoveryFilter(deviceId, now) as any
 
+  it('excludes one-shot attempts and refuses campaign envelopes to old clients', () => {
+    expect(filter.$and).toContainEqual({ authorizationAttemptAt: { $exists: false } })
+    expect(pendingRecoveryFilter(deviceId, now, undefined, false)).toMatchObject({
+      requiresAuthorization: { $ne: true },
+    })
+  })
+
+  it('never includes customer content in a recovered campaign envelope', () => {
+    const payload = toRecoveryPayload({ _id: new Types.ObjectId(), message: 'private',
+      recipient: '+639123456789', requiresAuthorization: true })
+    expect(payload).toMatchObject({ requiresAuthorization: true })
+    expect(payload).not.toHaveProperty('message')
+    expect(payload).not.toHaveProperty('recipients')
+  })
+
   it('only looks at outbound messages that are still waiting', () => {
     expect(filter.type).toBe('SENT')
     expect(filter.status).toEqual({ $in: ['pending', 'dispatched', 'unknown'] })

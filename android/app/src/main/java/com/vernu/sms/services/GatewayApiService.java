@@ -9,6 +9,8 @@ import com.vernu.sms.dtos.HeartbeatResponseDTO;
 import com.vernu.sms.dtos.PendingMessagesResponseDTO;
 import com.vernu.sms.dtos.ClaimMessagesInputDTO;
 import com.vernu.sms.dtos.ClaimMessagesResponseDTO;
+import com.vernu.sms.dtos.AuthorizeSendRequest;
+import com.vernu.sms.dtos.AuthorizeSendResponse;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -39,4 +41,7 @@ public interface GatewayApiService {
 
     @POST("gateway/devices/{deviceId}/messages/claim")
     Call<ClaimMessagesResponseDTO> claimMessages(@Path("deviceId") String deviceId, @Header("x-api-key") String apiKey, @Body() ClaimMessagesInputDTO body);
+
+    @POST("gateway/devices/{deviceId}/messages/{smsId}/authorize-send")
+    Call<AuthorizeSendResponse> authorizeSend(@Path("deviceId") String deviceId, @Path("smsId") String smsId, @Header("x-api-key") String apiKey, @Body() AuthorizeSendRequest body);
 }

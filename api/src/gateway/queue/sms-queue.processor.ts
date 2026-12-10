@@ -165,6 +165,17 @@ export class SmsQueueProcessor {
     let rowsTaken = !ownership
 
     try {
+      // A phone may have downgraded since enqueue. Never offer campaign
+      // envelopes to an app that cannot perform the authorization protocol.
+      if (deviceVersionCode(device as any) < 26) {
+        const before = fcmMessages.length
+        fcmMessages = fcmMessages.filter((message) => {
+          try { return JSON.parse(message.data.smsData).requiresAuthorization !== true }
+          catch { return false }
+        })
+        await this.releaseDeviceBacklog(job, device, before - fcmMessages.length)
+        if (!fcmMessages.length) return { successCount: 0, failureCount: 0, responses: [] }
+      }
       if (ownership) {
         const queuedCount = fcmMessages.length
         const taken = await this.takeRows(fcmMessages, device)

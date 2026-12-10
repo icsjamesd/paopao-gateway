@@ -17,6 +17,7 @@ import com.vernu.sms.database.SendMarkerStore
 import com.vernu.sms.database.SmsDedupeStore
 import com.vernu.sms.dtos.SimUsedDTO
 import com.vernu.sms.helpers.ApiKeyStatus
+import com.vernu.sms.helpers.CampaignPermit
 import com.vernu.sms.helpers.DeviceLog
 import com.vernu.sms.helpers.DuplicateSkip
 import com.vernu.sms.helpers.PullClient
@@ -52,6 +53,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         const val KEY_SIM_SLOT_INDEX = "sim_slot_index"
         const val KEY_PUSH_RECEIVED_AT = "push_received_at"
         const val KEY_EXPIRES_AT = "expires_at"
+        const val KEY_REQUIRES_AUTHORIZATION = "requires_authorization"
         const val KEY_LEGACY_QUEUE = "legacy_queue"
         // The device the message came in for; jobs of older builds have none
         const val KEY_DEVICE_ID = "device_id"
@@ -93,8 +95,9 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
             context: Context, phone: String, message: String,
             smsId: String?, smsBatchId: String?, simSubscriptionId: Int?,
             simSlotIndex: Int?, pushReceivedAtMillis: Long, deviceId: String?,
-            expiresAtMillis: Long? = null
+            expiresAtMillis: Long? = null, requiresAuthorization: Boolean = false
         ): Boolean {
+            if (requiresAuthorization && (phone.isNotEmpty() || message.isNotEmpty() || smsId.isNullOrEmpty())) return false
             if (smsId != null && alreadyHandled(context, smsId, phone)) {
                 Log.d(TAG, "SMS already sent, skipping - ID: $smsId")
                 DuplicateSkip.report(context, smsId, phone, smsBatchId)
@@ -103,7 +106,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
 
             val input = sendInput(
                 phone, message, smsId, smsBatchId, simSubscriptionId, simSlotIndex,
-                pushReceivedAtMillis, deviceId, expiresAtMillis
+                pushReceivedAtMillis, deviceId, expiresAtMillis, requiresAuthorization
             )
             return queueOrFail(
                 input, smsId, phone,
@@ -144,7 +147,8 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         fun sendInput(
             phone: String, message: String, smsId: String?, smsBatchId: String?,
             simSubscriptionId: Int?, simSlotIndex: Int?, pushReceivedAtMillis: Long,
-            deviceId: String? = null, expiresAtMillis: Long? = null
+            deviceId: String? = null, expiresAtMillis: Long? = null,
+            requiresAuthorization: Boolean = false
         ): Data? = try {
             Data.Builder()
                 .putString(KEY_PHONE, phone)
@@ -155,6 +159,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
                 .putInt(KEY_SIM_SLOT_INDEX, simSlotIndex ?: -1)
                 .putLong(KEY_PUSH_RECEIVED_AT, pushReceivedAtMillis)
                 .apply { expiresAtMillis?.let { putLong(KEY_EXPIRES_AT, it) } }
+                .putBoolean(KEY_REQUIRES_AUTHORIZATION, requiresAuthorization)
                 .putBoolean(KEY_LEGACY_QUEUE, false)
                 .putString(KEY_DEVICE_ID, deviceId)
                 .build()
@@ -244,8 +249,8 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
     }
 
     private fun send(legacy: Boolean): Outcome {
-        val phone = inputData.getString(KEY_PHONE)
-        val message = inputData.getString(KEY_MESSAGE)
+        var phone = inputData.getString(KEY_PHONE)
+        var message = inputData.getString(KEY_MESSAGE)
         val smsId = inputData.getString(KEY_SMS_ID)
         val smsBatchId = inputData.getString(KEY_SMS_BATCH_ID)
         val simSubscriptionId = inputData.getInt(KEY_SIM_SUBSCRIPTION_ID, -1)
@@ -253,6 +258,7 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
         val simSlotIndex = inputData.getInt(KEY_SIM_SLOT_INDEX, -1)
         val pushReceivedAt = inputData.getLong(KEY_PUSH_RECEIVED_AT, 0)
         val expiresAtMillis = inputData.keyValueMap[KEY_EXPIRES_AT] as? Long
+        val requiresAuthorization = inputData.getBoolean(KEY_REQUIRES_AUTHORIZATION, false)
 
         val context = applicationContext
         if (!isRegistered(context)) {
@@ -348,7 +354,21 @@ class SmsSendWorker(context: Context, workerParams: WorkerParameters) : Worker(c
 
         // Stamped here, so the gap to sentAt is radio time and the gap from
         // pushReceivedAt is time this message waited in the worker queue
-        val timing = SendTiming(pushReceivedAt, System.currentTimeMillis(), expiresAtMillis)
+        var permitDeadline: Long? = null
+        if (requiresAuthorization) {
+            val permit = CampaignPermit.obtain(context, smsId) ?: run {
+                DeviceLog.log(context, "send_skipped", "campaign authorization unavailable", smsId)
+                return Outcome.REFUSED
+            }
+            phone = permit.recipient
+            message = permit.message
+            permitDeadline = permit.deadlineElapsedMs
+            if (isStopped || !isRegistered(context) || !isCurrentDevice(context) || ApiKeyStatus.refusesSend(context))
+                return Outcome.STOPPED
+        }
+        val timing = SendTiming(pushReceivedAt, System.currentTimeMillis(), expiresAtMillis, permitDeadline) {
+            !isStopped && isRegistered(context) && isCurrentDevice(context) && !ApiKeyStatus.refusesSend(context)
+        }
 
         DeviceLog.log(context, "send_attempted", "to $phone" + (resolvedSim?.let { ", sim $it" } ?: ""), smsId)
         val sent = if (resolvedSim != null) {

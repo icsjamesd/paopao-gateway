@@ -22,6 +22,7 @@ type Receipt = {
   device: string
   fingerprint: string
   purpose: string
+  idempotencyKey?: string
   created: Date
   batch?: string
 }
@@ -188,9 +189,12 @@ return {
     if (old) return accepted(old)
     const phone = await this.activeDevice(tenant)
     if (!phone || this.problem(phone)) throw new ServiceUnavailableException('Phone unavailable')
+    if (purpose === 'CAMPAIGN' && (phone.appVersionInfo?.versionCode ?? phone.appVersionCode ?? 0) < 26)
+      throw new ServiceUnavailableException('Update PaoPao Gateway before sending campaigns')
     if (Number.isFinite(deadline) && deadline <= Date.now())
       throw new BadRequestException('Verification expired')
-    const row: Receipt = { _id: id, branch, tenant, device: String(phone._id), fingerprint, purpose: String(purpose), created: now }
+    const row: Receipt = { _id: id, branch, tenant, device: String(phone._id), fingerprint, purpose: String(purpose), created: now,
+      ...(purpose === 'CAMPAIGN' && { idempotencyKey: key }) }
     try {
       await ledger.insertOne(row)
     } catch (error) {
@@ -202,6 +206,11 @@ return {
     const result = await this.gateway.sendSMS(
       row.device, { message, recipients: [to], smsBody: message, receivers: [to] }, { source: 'api' },
       Number.isFinite(deadline) ? new Date(deadline) : undefined, purpose === 'OTP',
+      purpose === 'CAMPAIGN',
+      async (batch) => {
+        const update = await ledger.updateOne({ _id: id, tenant, branch }, { $set: { batch } })
+        if (update.matchedCount !== 1) throw new ServiceUnavailableException('Message receipt unavailable')
+      },
     )
     const batch = String(result.smsBatchId ?? '')
     if (!Types.ObjectId.isValid(batch)) throw new ServiceUnavailableException('Send outcome unconfirmed')

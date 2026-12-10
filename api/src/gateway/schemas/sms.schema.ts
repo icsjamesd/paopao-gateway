@@ -63,6 +63,12 @@ export class SMS {
   @Prop({ type: Date })
   expiresAt?: Date
 
+  @Prop({ type: Boolean, default: false })
+  requiresAuthorization?: boolean
+
+  @Prop({ type: Date })
+  authorizationAttemptAt?: Date
+
   @Prop({ type: Boolean })
   hideFromHistory?: boolean
 

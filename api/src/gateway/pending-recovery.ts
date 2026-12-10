@@ -22,6 +22,7 @@ export function pendingRecoveryFilter(
   deviceId: string,
   now: Date = new Date(),
   installId?: string,
+  supportsCampaign = true,
 ) {
   const redispatchBefore = new Date(now.getTime() - REDISPATCH_AFTER_MS)
   const windowStart = new Date(now.getTime() - RECOVERY_WINDOW_MS)
@@ -51,6 +52,7 @@ export function pendingRecoveryFilter(
   return {
     device: Types.ObjectId.isValid(deviceId) ? new Types.ObjectId(deviceId) : deviceId,
     type: SMSType.SENT,
+    ...(!supportsCampaign && { requiresAuthorization: { $ne: true } }),
     status: { $in: ['pending', 'dispatched', 'unknown'] as const },
     requestedAt: { $gte: windowStart },
     'metadata.appVersionCode': { $gte: RECOVERY_MIN_VERSION_CODE },
@@ -79,6 +81,7 @@ export function pendingRecoveryFilter(
         ],
       },
       { $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }] },
+      { authorizationAttemptAt: { $exists: false } },
     ],
   }
 }
@@ -90,13 +93,15 @@ export function toRecoveryPayload(sms: {
   message?: string
   recipient?: string
   expiresAt?: Date
+  requiresAuthorization?: boolean
 } & StoredSimRequest) {
   const batch = (sms.smsBatch as { _id?: unknown })?._id ?? sms.smsBatch
   return {
     smsId: String(sms._id),
     smsBatchId: batch ? String(batch) : undefined,
-    message: sms.message,
-    recipients: [sms.recipient],
+    ...(sms.requiresAuthorization
+      ? { requiresAuthorization: true }
+      : { message: sms.message, recipients: [sms.recipient] }),
     ...(sms.expiresAt && { expiresAtMillis: sms.expiresAt.getTime() }),
     ...simPayloadFor(sms),
   }

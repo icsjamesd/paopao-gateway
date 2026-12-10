@@ -11,6 +11,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SendInputTest {
+    @Test fun `campaign envelope persists no customer content`() {
+        val data = SmsSendWorker.sendInput("", "", "campaign-id", "batch-id", null, null, 1L, "device", 9000L, true)!!
+        assertEquals("", data.getString(SmsSendWorker.KEY_PHONE))
+        assertEquals("", data.getString(SmsSendWorker.KEY_MESSAGE))
+        assertEquals(true, data.getBoolean(SmsSendWorker.KEY_REQUIRES_AUTHORIZATION, false))
+    }
+    @Test fun `campaign flag survives push json without content`() {
+        val payload = Gson().fromJson("""{"smsId":"m1","smsBatchId":"b1","requiresAuthorization":true}""", SMSPayload::class.java)
+        assertTrue(payload.requiresAuthorization)
+        assertNull(payload.message)
+        assertNull(payload.recipients)
+    }
     private fun input(message: String) =
         SmsSendWorker.sendInput("+15555550100", message, "m1", "b1", null, 1, 42L)
 

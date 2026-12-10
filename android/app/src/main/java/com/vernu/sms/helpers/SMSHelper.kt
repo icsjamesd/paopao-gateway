@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.telephony.SmsManager
 import android.util.Log
 import com.vernu.sms.AppConstants
@@ -20,6 +21,8 @@ data class SendTiming(
     val pushReceivedAtMillis: Long = 0,
     val sendAttemptedAtMillis: Long = 0,
     val expiresAtMillis: Long? = null,
+    val permitDeadlineElapsedMs: Long? = null,
+    val maySend: (() -> Boolean)? = null,
 )
 
 internal fun messageExpired(expiresAtMillis: Long?, nowMillis: Long): Boolean =
@@ -138,15 +141,20 @@ object SMSHelper {
         // WorkManager can wake after an offline phone reconnects or a pacing delay ends.
         // Check after setup and the durable marker, immediately before calling SmsManager.
         val now = System.currentTimeMillis()
-        if (messageExpired(timing.expiresAtMillis, now)) {
-            markers.finish(smsId, phoneNo, SendMarkerStore.FAILED, ERROR_MESSAGE_EXPIRED, MESSAGE_EXPIRED_TEXT)
+        val stopped = timing.maySend?.invoke() == false
+        val expired = messageExpired(timing.expiresAtMillis, now) ||
+            (timing.permitDeadlineElapsedMs != null && SystemClock.elapsedRealtime() >= timing.permitDeadlineElapsedMs)
+        if (expired || stopped) {
+            val errorCode = if (expired) ERROR_MESSAGE_EXPIRED else "SEND_CANCELED"
+            val errorText = if (expired) MESSAGE_EXPIRED_TEXT else "The phone connection changed before sending."
+            markers.finish(smsId, phoneNo, SendMarkerStore.FAILED, errorCode, errorText)
             updateSMSStatus(context, SMSDTO().apply {
                 this.smsId = smsId
                 this.smsBatchId = smsBatchId
                 status = "FAILED"
                 failedAtInMillis = now
-                errorCode = ERROR_MESSAGE_EXPIRED
-                errorMessage = MESSAGE_EXPIRED_TEXT
+                this.errorCode = errorCode
+                errorMessage = errorText
                 pushReceivedAtInMillis = timing.pushReceivedAtMillis
             })
             return false

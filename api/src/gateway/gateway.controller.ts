@@ -11,6 +11,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  Optional,
   UseInterceptors,
 } from '@nestjs/common'
 import {
@@ -54,6 +55,7 @@ import {
   HeartbeatResponseDTO,
 } from './gateway.dto'
 import { GatewayService } from './gateway.service'
+import { PaopaoConsentService } from './paopao-consent.service'
 import { batchRequestDetails } from './batch-request'
 import {
   IDEMPOTENCY_KEY_HEADER,
@@ -165,7 +167,19 @@ function parsePagination(query: {
 @ApiSecurity('x-api-key')
 @Controller('gateway')
 export class GatewayController {
-  constructor(private readonly gatewayService: GatewayService) {}
+  constructor(private readonly gatewayService: GatewayService,
+    @Optional() private readonly paopaoConsent?: PaopaoConsentService) {}
+
+  @UseGuards(AuthGuard, CanModifyDevice)
+  @Post('/devices/:id/messages/:smsId/authorize-send')
+  @HttpCode(HttpStatus.OK)
+  async authorizeCampaignSend(@Param('id') deviceId: string, @Param('smsId') smsId: string,
+    @Body() body: { installId?: unknown }, @Request() req: any) {
+    if (req.apiKey?.source !== DEVICE_LINK_KEY_SOURCE ||
+        String(req.apiKey?.linkedDevice) !== deviceId || !this.paopaoConsent)
+      return { success: true, data: { allowed: false, serverTime: new Date().toISOString(), permitExpiresAt: null } }
+    return { success: true, data: await this.paopaoConsent.authorize(deviceId, smsId, body?.installId) }
+  }
 
   @UseGuards(AuthGuard)
   @ApiOperation({

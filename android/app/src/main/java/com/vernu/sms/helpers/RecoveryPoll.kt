@@ -64,6 +64,17 @@ object RecoveryPoll {
             var enqueued = 0
             for (payload in messages) {
                 val smsId = payload.smsId ?: continue
+                if (payload.requiresAuthorization) {
+                    if (!payload.message.isNullOrEmpty() || !payload.recipients.isNullOrEmpty()) continue
+                    try {
+                        if (SmsSendWorker.enqueue(context, "", "", smsId, payload.smsBatchId,
+                                payload.simSubscriptionId, payload.simSlotIndex, receivedAt, deviceId,
+                                payload.expiresAtMillis, true)) enqueued++
+                    } catch (e: Exception) {
+                        TextbeeUtils.logException(e, "Could not queue a campaign envelope")
+                    }
+                    continue
+                }
                 val message = payload.message ?: continue
                 for (recipient in payload.recipients.orEmpty()) {
                     // One recipient that cannot be queued must not stop the others

@@ -26,6 +26,16 @@ describe('isReportedStatus', () => {
 })
 
 describe('decideStatusReport', () => {
+  it('reconciles an uncertain authorization from a later phone send or failure report', () => {
+    for (const status of ['sent', 'failed'] as const) {
+      const decision = applied(decideStatusReport(
+        { status: 'unknown', errorCode: 'AUTHORIZATION_UNKNOWN' },
+        { status, at: t(1) }, now,
+      ))
+      expect(decision.status).toBe(status)
+      expect(decision.statusChanged).toBe(true)
+    }
+  })
   describe('sent and delivered reports', () => {
     it('moves a dispatched message forward', () => {
       const d = applied(

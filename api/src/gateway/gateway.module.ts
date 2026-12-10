@@ -4,6 +4,7 @@ import { Device, DeviceSchema } from './schemas/device.schema'
 import { DeviceTombstone, DeviceTombstoneSchema } from './schemas/device-tombstone.schema'
 import { GatewayController } from './gateway.controller'
 import { GatewayService } from './gateway.service'
+import { PaopaoConsentService } from './paopao-consent.service'
 import { AuthModule } from '../auth/auth.module'
 import { UsersModule } from '../users/users.module'
 import { SMS, SMSSchema } from './schemas/sms.schema'
@@ -88,6 +89,7 @@ import {
   controllers: [GatewayController],
   providers: [
     GatewayService,
+    PaopaoConsentService,
     SmsQueueService,
     SmsQueueProcessor,
     SmsStatusUpdateTask,

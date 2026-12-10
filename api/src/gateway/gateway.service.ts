@@ -1146,6 +1146,8 @@ export class GatewayService {
     requestDetails?: BatchRequestDetails,
     expiresAt?: Date,
     verification = false,
+    requiresAuthorization = false,
+    beforeDispatch?: (batchId: string) => Promise<void>,
   ): Promise<any> {
     const device = await this.deviceModel.findById(deviceId)
 
@@ -1240,6 +1242,8 @@ export class GatewayService {
       )
     }
 
+    if (beforeDispatch) await beforeDispatch(String(smsBatch._id))
+
     const fcmMessages: Message[] = []
     const smsIds: Types.ObjectId[] = []
 
@@ -1257,6 +1261,7 @@ export class GatewayService {
         ...(contactNumber && { contactNumber }),
         requestedAt: new Date(),
         ...(expiresAt && { expiresAt }),
+        ...(requiresAuthorization && { requiresAuthorization: true }),
         ...(verification && { hideFromHistory: true }),
         status: 'pending',
         ...sim.stored,
@@ -1266,14 +1271,13 @@ export class GatewayService {
       const updatedSMSData = {
         smsId: sms._id,
         smsBatchId: smsBatch._id,
-        message,
-        recipients: [recipient],
+        ...(!requiresAuthorization && { message, recipients: [recipient] }),
+        ...(requiresAuthorization && { requiresAuthorization: true }),
         ...(expiresAt && { expiresAtMillis: expiresAt.getTime() }),
         ...sim.payload,
 
         // Legacy fields to be removed in the future
-        smsBody: message,
-        receivers: [recipient],
+        ...(!requiresAuthorization && { smsBody: message, receivers: [recipient] }),
       }
       const stringifiedSMSData = JSON.stringify(updatedSMSData)
 
@@ -2806,7 +2810,7 @@ export class GatewayService {
       )
     }
 
-    return this.takeClaimableMessages(deviceId, now, CLAIM_LIMIT)
+    return this.takeClaimableMessages(deviceId, now, CLAIM_LIMIT, undefined, versionCode >= 26)
   }
 
   // The claim endpoint for builds that carry an install id. The reply tells
@@ -2875,6 +2879,7 @@ export class GatewayService {
       : CLAIM_LIMIT
     const source =
       typeof input?.source === 'string' ? input.source.trim().slice(0, 32) : undefined
+    const supportsCampaign = (device.appVersionInfo?.versionCode ?? device.appVersionCode ?? 0) >= 26
     const data = await this.takeClaimableMessages(deviceId, now, limit, {
       installId,
       source,
@@ -2882,10 +2887,10 @@ export class GatewayService {
         limit,
         resolveSendDelaySeconds(device.smsSendDelaySeconds),
       ),
-    })
+    }, supportsCampaign)
     const more =
       data.length === limit &&
-      (await this.smsModel.exists(pendingRecoveryFilter(deviceId, now, installId))) !==
+      (await this.smsModel.exists(pendingRecoveryFilter(deviceId, now, installId, supportsCampaign))) !==
         null
     if (data.length > 0) {
       console.log(
@@ -2902,13 +2907,14 @@ export class GatewayService {
     now: Date,
     limit: number,
     pull?: { installId: string; source?: string; leaseMs: number },
+    supportsCampaign = true,
   ): Promise<any[]> {
     const claimed: any[] = []
     const firstDispatches: any[] = []
     while (claimed.length < limit) {
       // The pre-claim row, so the push time this overwrites can be kept
       const sms = await this.smsModel.findOneAndUpdate(
-        pendingRecoveryFilter(deviceId, now, pull?.installId),
+        pendingRecoveryFilter(deviceId, now, pull?.installId, supportsCampaign),
         {
           $set: {
             status: 'dispatched',

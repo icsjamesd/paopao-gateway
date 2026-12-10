@@ -1,6 +1,22 @@
 import { Types } from 'mongoose'
 import { GatewayController } from './gateway.controller'
 import { GatewayService } from './gateway.service'
+import { DEVICE_LINK_KEY_SOURCE } from '../auth/schemas/api-key.schema'
+
+describe('campaign authorization routing', () => {
+  it('requires the device-linked sign-in key for the same phone', async () => {
+    const authorize = jest.fn().mockResolvedValue({ allowed: true })
+    const controller = new GatewayController({} as any, { authorize } as any)
+    for (const request of [{}, { apiKey: { source: 'other', linkedDevice: 'id' } },
+      { apiKey: { source: DEVICE_LINK_KEY_SOURCE, linkedDevice: 'different' } }]) {
+      expect((await controller.authorizeCampaignSend('id', 'sms', { installId: 'install' }, request)).data.allowed).toBe(false)
+    }
+    expect(authorize).not.toHaveBeenCalled()
+    expect((await controller.authorizeCampaignSend('id', 'sms', { installId: 'install' },
+      { apiKey: { source: DEVICE_LINK_KEY_SOURCE, linkedDevice: 'id' } })).data.allowed).toBe(true)
+    expect(authorize).toHaveBeenCalledWith('id', 'sms', 'install')
+  })
+})
 
 describe('GatewayController API key recording', () => {
   const deviceId = '507f1f77bcf86cd799439011'

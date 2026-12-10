@@ -95,6 +95,20 @@ class FCMService : FirebaseMessagingService() {
             return
         }
 
+        if (smsPayload.requiresAuthorization) {
+            val id = smsPayload.smsId
+            if (id.isNullOrEmpty() || !smsPayload.message.isNullOrEmpty() || !smsPayload.recipients.isNullOrEmpty()) {
+                DeviceLog.log(this, "push_invalid", "invalid campaign envelope", id)
+                return
+            }
+            val registeredId = SharedPreferenceHelper.getSharedPreferenceString(this, AppConstants.SHARED_PREFS_DEVICE_ID_KEY, "")
+            val key = SharedPreferenceHelper.getSharedPreferenceString(this, AppConstants.SHARED_PREFS_API_KEY_KEY, "")
+            if (!RegistrationChecks.hasRegistration(registeredId, key) || ApiKeyStatus.refusesSend(this)) return
+            SmsSendWorker.enqueue(this, "", "", id, smsPayload.smsBatchId, smsPayload.simSubscriptionId,
+                smsPayload.simSlotIndex, pushReceivedAt, deviceId, smsPayload.expiresAtMillis, true)
+            return
+        }
+
         val recipients = smsPayload.recipients
         if (recipients == null || recipients.isEmpty()) {
             Log.e(TAG, "No recipients found in SMS payload")
