@@ -20,7 +20,7 @@ jobs:
           gh run download 48559205119 --name paopao-gateway-signed-apk --dir release
           cd release
           sha256sum -c SHA256SUMS
-          grep -iF '378ba18d6e0eb741c0a74b87568086092d96a070e3d3bda3065ccbc4758efcf9' signer.txt
+          grep -iF '378ba18d6e0a41c0a7f34b87568086092d96a070e3d3bda3065ccbc4758efcf9' signer.txt
           grep -Fx 'https://github.com/icsjamesd/paopao-gateway/tree/f6af63914e0eb7c00d1c27dea9e8db6a317f603b' source.txt
       - name: Publish APK and source reference
         env:
