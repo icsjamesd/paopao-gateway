@@ -85,6 +85,7 @@ describe('SmsQueueProcessor push ownership', () => {
         for (const id of filter._id.$in) {
           const row = rows[id]
           if (!row || !filter.status.$in.includes(row.status) || row.metadata.pushJob) continue
+          if (filter.authorizationAttemptAt?.$exists === false && row.authorizationAttemptAt) continue
           if (minStamp !== undefined && !(row.metadata.appVersionCode >= minStamp)) continue
           for (const [key, value] of Object.entries<any>(update.$set)) {
             row.metadata[key.replace('metadata.', '')] = value
@@ -97,7 +98,8 @@ describe('SmsQueueProcessor push ownership', () => {
       const token = filter['metadata.pushJob']
       const result = token
         ? Object.entries(rows)
-            .filter(([id, row]) => filter._id.$in.includes(id) && row.metadata.pushJob === token)
+            .filter(([id, row]) => filter._id.$in.includes(id) && row.metadata.pushJob === token &&
+              !(filter.authorizationAttemptAt?.$exists === false && row.authorizationAttemptAt))
             .map(([id, row]) => ({ _id: id, metadata: row.metadata }))
         : []
       const query: any = Promise.resolve(result)
@@ -120,6 +122,13 @@ describe('SmsQueueProcessor push ownership', () => {
   })
 
   const pushed = () => sendEach.mock.calls.flatMap(([messages]) => messages)
+
+  it('does not push a message after its one-shot authorization began', async () => {
+    rows['sms-1'].status = 'unknown'
+    rows['sms-1'].authorizationAttemptAt = new Date()
+    await processor.handleSendSms(job('sms-1'))
+    expect(pushed()).toEqual([])
+  })
   const updatesFor = (key: string) =>
     smsModel.updateMany.mock.calls.filter(([, update]) =>
       Array.isArray(update)
@@ -269,6 +278,7 @@ describe('SmsQueueProcessor push ownership', () => {
         _id: 'sms-1',
         'metadata.pushJob': rows['sms-1'].metadata.pushJob,
         status: { $in: ['pending', 'unknown'] },
+        authorizationAttemptAt: { $exists: false },
       })
       expect(readPipelineUpdate(writes[0].updateOne.update).set.status).toBe('failed')
     })

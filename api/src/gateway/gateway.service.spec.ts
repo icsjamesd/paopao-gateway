@@ -1806,6 +1806,7 @@ describe('GatewayService', () => {
         status: { $in: ['pending', 'dispatched', 'unknown'] },
         // An interrupted send the phone reported first stays unknown
         errorCode: { $ne: 'SEND_INTERRUPTED' },
+        authorizationAttemptAt: { $exists: false },
       })
       expect(ops[0].updateOne.update).toEqual({
         $set: {
@@ -1815,6 +1816,26 @@ describe('GatewayService', () => {
         },
         $inc: { dispatchAttempts: 1 },
       })
+    })
+
+    it('preserves an authorization attempt that starts before the push result is stored', async () => {
+      const row: any = { status: 'pending' }
+      const id = new Types.ObjectId()
+      mockSmsModel.create.mockResolvedValueOnce({ ...mockSms, _id: id })
+      jest.spyOn(firebaseAdmin.messaging(), 'sendEach').mockImplementationOnce(async () => {
+        row.status = 'unknown'
+        row.authorizationAttemptAt = new Date()
+        return { successCount: 1, failureCount: 0, responses: [{ success: true, messageId: 'fcm' }] } as any
+      })
+      mockSmsModel.bulkWrite.mockImplementationOnce(async (writes: any[]) => {
+        for (const { updateOne } of writes) {
+          if (updateOne.filter.authorizationAttemptAt?.$exists === false && row.authorizationAttemptAt) continue
+          Object.assign(row, updateOne.update.$set)
+        }
+      })
+      await service.sendSMS(mockDeviceId, mockSmsInput)
+      expect(row.status).toBe('unknown')
+      expect(row.authorizationAttemptAt).toBeInstanceOf(Date)
     })
 
     it('still answers with success when the dispatched write fails', async () => {

@@ -1100,6 +1100,7 @@ export class GatewayService {
               _id: smsIds[i],
               status: { $in: ['pending', 'dispatched', 'unknown'] },
               errorCode: { $ne: SEND_INTERRUPTED_ERROR_CODE },
+              authorizationAttemptAt: { $exists: false },
             },
             update: {
               $set: {

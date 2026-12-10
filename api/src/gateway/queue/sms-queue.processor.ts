@@ -71,7 +71,10 @@ function getFcmErrorMessage(error: { code?: string; message?: string } | null | 
 
 // Push outcomes only apply to messages the phone has not reported on. A failed
 // message is never pushed again, so a failed one here carries a phone report.
-const AWAITING_PHONE = { status: { $in: ['pending', 'dispatched', 'unknown'] as const } }
+const AWAITING_PHONE = {
+  status: { $in: ['pending', 'dispatched', 'unknown'] as const },
+  authorizationAttemptAt: { $exists: false },
+}
 
 // A delayed wave goes to the token the device holds now, not the one it held
 // when the request was queued. Jobs queued before the deviceId key existed get it here.
@@ -185,6 +188,7 @@ export class SmsQueueProcessor {
         heldByRun = {
           'metadata.pushJob': taken.token,
           status: { $in: ['pending', 'unknown'] },
+          authorizationAttemptAt: { $exists: false },
         }
         // Rows another run or a claim already has are not pushed here
         await this.releaseDeviceBacklog(job, device, queuedCount - fcmMessages.length)
@@ -538,6 +542,7 @@ export class SmsQueueProcessor {
       _id: { $in: ids } as any,
       status: { $in: ['pending', 'unknown'] },
       'metadata.pushJob': { $exists: false },
+      authorizationAttemptAt: { $exists: false },
     }
     const usesPull = deviceUsesPull(device, now)
     // The install is named only when it is known to hold the push token
@@ -559,7 +564,8 @@ export class SmsQueueProcessor {
     await this.smsModel.updateMany(free, { $set: mark })
 
     const won = await this.smsModel
-      .find({ _id: { $in: ids } as any, 'metadata.pushJob': token })
+      .find({ _id: { $in: ids } as any, 'metadata.pushJob': token,
+        authorizationAttemptAt: { $exists: false } })
       .select('_id metadata.claimableAt')
       .lean()
 

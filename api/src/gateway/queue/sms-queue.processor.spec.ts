@@ -88,7 +88,8 @@ describe('SmsQueueProcessor.handleSendSms', () => {
     expect(writes).toEqual([
       {
         updateOne: {
-          filter: { _id: 'sms-1', status: { $in: ['pending', 'dispatched', 'unknown'] } },
+          filter: { _id: 'sms-1', status: { $in: ['pending', 'dispatched', 'unknown'] },
+            authorizationAttemptAt: { $exists: false } },
           update: {
             $unset: { errorMessage: '' },
             $set: {
@@ -101,6 +102,24 @@ describe('SmsQueueProcessor.handleSendSms', () => {
         },
       },
     ])
+  })
+
+  it('preserves an authorization attempt that starts before the push result is stored', async () => {
+    const row: any = { status: 'pending' }
+    jest.spyOn(firebaseAdmin.messaging(), 'sendEach').mockImplementationOnce(async () => {
+      row.status = 'unknown'
+      row.authorizationAttemptAt = new Date()
+      return { successCount: 1, failureCount: 0, responses: [{ success: true, messageId: 'fcm' }] } as any
+    })
+    mockSmsModel.bulkWrite.mockImplementationOnce(async (writes: any[]) => {
+      for (const { updateOne } of writes) {
+        if (updateOne.filter.authorizationAttemptAt?.$exists === false && row.authorizationAttemptAt) continue
+        Object.assign(row, updateOne.update.$set)
+      }
+    })
+    await processor.handleSendSms(job)
+    expect(row.status).toBe('unknown')
+    expect(row.authorizationAttemptAt).toBeInstanceOf(Date)
   })
 
   it('records the failure and its history when the push is rejected', async () => {
@@ -196,6 +215,7 @@ describe('SmsQueueProcessor.handleSendSms', () => {
     expect(filter).toEqual({
       _id: { $in: ['sms-1'] },
       status: { $in: ['pending', 'dispatched', 'unknown'] },
+      authorizationAttemptAt: { $exists: false },
     })
     expect(options).toEqual({ updatePipeline: true })
     const { set } = readPipelineUpdate(update)
