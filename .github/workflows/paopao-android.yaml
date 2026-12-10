@@ -71,7 +71,13 @@ jobs:
           printf '%s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > release/source.txt
           (cd release && sha256sum paopao-gateway.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
-        if: inputs.signed
+        if: failure() && inputs.signed
+        with:
+          name: android-lint-report
+          path: android/app/build/reports/lint-results-prodDirectRelease.*
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: success() && inputs.signed
         with:
           name: paopao-gateway-signed-apk
           path: release/

@@ -267,6 +267,8 @@ public class TextbeeUtils {
                     if (serviceState != null) {
                         simInfo.setServiceState(serviceStateName(serviceState.getState()));
                     }
+                } catch (SecurityException e) {
+                    Log.d(TAG, "Permission denied when reading service state for subscription " + subscriptionId);
                 } catch (Exception e) {
                     Log.d(TAG, "Could not get service state for subscription " + subscriptionId);
                 }
